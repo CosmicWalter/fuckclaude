@@ -24,11 +24,14 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
       - name: Assemble site
         run: |
-          mkdir public
-          cp index.html archive.html case.html about.html style.css app.js avatars.js cases.js memorial.js locale.js mourners.js ritual.js seed.js terrain.js mark.svg wall-portraits.webp public/
-          cp -R fonts public/
+          npm ci --no-audit --no-fund
+          npm run build
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public

@@ -1,7 +1,6 @@
 import { seededRandom } from "./seed.js";
 
 const cellSize = 48;
-const photoCount = 100;
 const palette = [
   ["#162d35", "#79dfbb", "#d2fff5"],
   ["#30223f", "#cbb1ff", "#f7ddeb"],
@@ -24,7 +23,7 @@ export function avatarAt(position) {
   const offset = position % 5;
   if (offset === 1 || offset === 3) {
     const index = group * 2 + (offset === 3 ? 1 : 0);
-    return { kind: "photo", index: (index * 37 + 19) % photoCount };
+    return { kind: "photo", index };
   }
   const index = group * 3 + offset / 2;
   return { kind: "developer", seed: index + 7_137, style: index % 5 };
@@ -133,9 +132,10 @@ let observer;
 
 export function mountAvatar(element, avatar) {
   if (avatar.kind === "photo") {
-    element.style.setProperty("--portrait-x", (avatar.index % 10) / 9 * 100 + "%");
-    element.style.setProperty("--portrait-y", Math.floor(avatar.index / 10) / 9 * 100 + "%");
-    element.classList.add("portrait-photo");
+    const index = avatar.index % 50;
+    element.style.setProperty("--portrait-x", (index % 10) / 9 * 100 + "%");
+    element.style.setProperty("--portrait-y", Math.floor(index / 10) * 25 + "%");
+    element.classList.add("portrait-photo", avatar.index < 50 ? "portrait-first" : "portrait-later");
     return;
   }
 

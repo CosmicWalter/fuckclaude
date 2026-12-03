@@ -1,4 +1,3 @@
-import { cases as reports } from "./cases.js";
 import { allRecords, currentCount, formatCount, recordById, wallRecordAt } from "./memorial.js";
 import { avatarAt, mountAvatar } from "./avatars.js";
 import { mountTerrain } from "./terrain.js";
@@ -36,8 +35,13 @@ function recordURL(item) {
   return keepLanguage("./case.html?id=" + encodeURIComponent(item.id));
 }
 
-function findRecord(id) {
-  const item = recordById(id) || reports.find((entry) => entry.id === id);
+async function findRecord(id) {
+  if (!id) return undefined;
+  let item = recordById(id);
+  if (!item && /^(v2ex|github|reddit|x)-/.test(id)) {
+    const { cases } = await import("./cases.js");
+    item = cases.find((entry) => entry.id === id);
+  }
   return item ? localized(item) : undefined;
 }
 
@@ -97,18 +101,18 @@ function recordBody(item, newlyOffered) {
 }
 
 function mountWall() {
-  mountMournerCount();
   const wall = $("#wall");
   const more = $("#more");
   const openedAt = Date.now();
   let displayed = 0;
 
-  function addRecords(limit) {
+  function addRecords(limit, reveal = false) {
+    if (limit <= displayed) return;
     const batch = document.createDocumentFragment();
     for (let position = displayed; position < limit; position += 1) {
       const item = localized(wallRecordAt(position, openedAt));
       const tile = link("", recordURL(item), "plate");
-      tile.style.setProperty("--delay", Math.min(position - displayed, 32) * 13 + "ms");
+      if (reveal) tile.classList.add("plate-reveal");
       tile.setAttribute("aria-label", t("profile", { item: item.name }));
       tile.append(portrait(position), element("span", "serial", item.serial), element("span", "plate-signal"));
       connectRitual(tile, item, t("received"));
@@ -130,10 +134,14 @@ function mountWall() {
   }
 
   const compact = matchMedia("(max-width: 620px)").matches;
-  addRecords(compact ? 70 : 108);
+  addRecords(compact ? 42 : 54);
+  requestAnimationFrame(() => setTimeout(() => {
+    addRecords(compact ? 70 : 108);
+    mountMournerCount();
+  }, 0));
   more.addEventListener("click", () => {
     const firstNew = displayed;
-    addRecords(displayed + 48);
+    addRecords(displayed + 48, true);
     wall.children[firstNew]?.focus();
   });
   mountTerrain($("#terrain"));
@@ -142,8 +150,11 @@ function mountWall() {
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) tick();
   });
-  const oldLink = findRecord(params.get("case"));
-  if (oldLink) location.replace(recordURL(oldLink));
+  if (params.has("case")) {
+    findRecord(params.get("case")).then((oldLink) => {
+      if (oldLink) location.replace(recordURL(oldLink));
+    });
+  }
 }
 
 function row(item) {
@@ -155,11 +166,15 @@ function row(item) {
   return itemLink;
 }
 
-function mountArchive() {
+async function mountArchive() {
   const results = $("#results");
   const filters = $("#filters");
   const more = $("#archive-more");
-  let records = historic ? [...reports].sort((a, b) => b.date.localeCompare(a.date)) : allRecords().map(localized);
+  let records = allRecords().map(localized);
+  if (historic) {
+    const { cases } = await import("./cases.js");
+    records = [...cases].sort((a, b) => b.date.localeCompare(a.date));
+  }
   let view = "timeline";
   let limit = 24;
   let cause = "";
@@ -239,8 +254,8 @@ function mountArchive() {
   }, 15_000);
 }
 
-function mountCase() {
-  const item = findRecord(params.get("id"));
+async function mountCase() {
+  const item = await findRecord(params.get("id"));
   const container = $("#case");
   const back = item?.url ? "./archive.html?view=reports" : "./";
   container.append(link(t(item?.url ? "backArchive" : "back"), keepLanguage(back), "back"));

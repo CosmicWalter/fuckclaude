@@ -7,8 +7,12 @@ export function mountTerrain(canvas) {
     const { width, height } = canvas.getBoundingClientRect();
     if (!width || !height) return;
     const ratio = Math.min(devicePixelRatio, 1.5);
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
+    const pixelWidth = Math.round(width * ratio);
+    const pixelHeight = Math.round(height * ratio);
+    if (canvas.width === pixelWidth && canvas.height === pixelHeight && drawn) return;
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
+    drawn = true;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     const horizon = Math.min(height * .62, 355);
     let seed = 3172;
@@ -81,7 +85,15 @@ export function mountTerrain(canvas) {
     }
   }
 
-  const observer = new ResizeObserver(draw);
+  let drawn = false;
+  let queued = false;
+  const observer = new ResizeObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      draw();
+    });
+  });
   observer.observe(canvas);
-  draw();
 }

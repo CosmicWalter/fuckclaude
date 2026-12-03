@@ -1,0 +1,42 @@
+import { createHash } from "node:crypto";
+import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { basename, resolve } from "node:path";
+import { build, transform } from "esbuild";
+
+const output = resolve(process.argv[2] || "public");
+await mkdir(output, { recursive: true });
+
+const [bundled, stylesheet] = await Promise.all([
+  build({
+    entryPoints: ["app.js"],
+    bundle: true,
+    splitting: true,
+    format: "esm",
+    minify: true,
+    outdir: resolve(output, "assets"),
+    entryNames: "[name]-[hash]",
+    chunkNames: "[name]-[hash]",
+    metafile: true,
+  }),
+  readFile("style.css", "utf8").then((css) => transform(css, { loader: "css", minify: true })),
+]);
+
+const entry = Object.entries(bundled.metafile.outputs)
+  .find(([, metadata]) => metadata.entryPoint === "app.js")?.[0];
+if (!entry) throw new Error("The application bundle entry point is missing.");
+const app = "./assets/" + basename(entry);
+const styleHash = createHash("sha256").update(stylesheet.code).digest("hex").slice(0, 12);
+const style = "style-" + styleHash + ".css";
+
+await Promise.all([
+  writeFile(resolve(output, style), stylesheet.code),
+  cp("fonts", resolve(output, "fonts"), { recursive: true }),
+  ...["mark.svg", "wall-portraits-first.webp", "wall-portraits-later.webp"].map((file) =>
+    cp(file, resolve(output, file))),
+  ...["index.html", "archive.html", "case.html", "about.html"].map(async (file) => {
+    const html = await readFile(file, "utf8");
+    await writeFile(resolve(output, file), html
+      .replace('src="./app.js"', 'src="' + app + '"')
+      .replace('href="./style.css"', 'href="./' + style + '"'));
+  }),
+]);
