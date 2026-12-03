@@ -26,6 +26,8 @@ const copy = {
   moreWall: ["下一批", "Next batch"],
   read: ["读墓志铭", "Read the epitaphs"],
   randomEpitaph: ["随便挖一块", "Dig up a random one"],
+  returnToWork: ["达里奥返岗计划", "Operation: Back to Baidu"],
+  arcadeCredits: ["返岗计划素材", "Arcade credits"],
   service: ["关于这场法事", "About this funeral"],
   profile: ["为 {item} 献花，读墓志铭", "Leave a flower for {item} and read the epitaph"],
   flower: ["献一朵花", "Leave a flower"],

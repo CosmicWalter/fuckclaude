@@ -1,0 +1,87 @@
+.shift-dialog {
+  --shift-paper: #eddfc2;
+  --shift-ink: #272520;
+  --shift-strong: #ac3928;
+  --shift-line: #ae9d7f;
+  box-sizing: border-box;
+  width: min(476px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  border: 1px solid var(--shift-line);
+  border-radius: 2px;
+  background: var(--shift-paper);
+  color: var(--shift-ink);
+  padding: 16px 21px;
+  box-shadow: 0 12px 65px #000a;
+}
+
+.shift-dialog::backdrop { background: #110c13c2; backdrop-filter: blur(3px); }
+.shift-dialog h2 { margin: 0; font: 400 clamp(28px, 5.6vw, 38px)/1 var(--display); }
+.shift-dialog:lang(zh) h2 { font-weight: 700; }
+.shift-heading, .shift-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.shift-heading { border-bottom: 1px solid var(--shift-line); padding-bottom: 12px; }
+.shift-footer { border-top: 1px dashed var(--shift-line); color: #5e5142; font-size: 11px; padding-top: 9px; }
+.shift-stage { min-height: 230px; padding: 15px 0; text-align: center; }
+.shift-stage h3 { margin: 6px 0 10px; font-size: 17px; }
+.shift-ticket { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 2px 0 9px; }
+.shift-ticket .shift-dario { width: 78px; height: 78px; }
+.shift-ticket .shift-logo { width: 96px; height: 48px; }
+.shift-dario { display: block; width: 34px; height: 34px; object-fit: cover; border: 1px solid #252020aa; }
+.shift-logo { display: block; width: min(100%, 46px); height: 100%; object-fit: contain; }
+.shift-ticket .shift-logo { background: #fffff3; padding: 6px; border: 1px solid var(--shift-line); }
+.shift-ticket-small { gap: 13px; padding-bottom: 2px; }
+.shift-ticket-small .shift-dario { width: 30px; height: 30px; }
+.shift-ticket-small .shift-logo { width: 53px; height: 25px; padding: 3px; }
+.shift-ticket-small .shift-arrow { font-size: 16px; }
+.shift-arrow { color: var(--shift-strong); font: 600 25px var(--mono); }
+.shift-dialog[data-appearance="shift-copy"] .shift-dario { filter: grayscale(1) contrast(1.45); transform: rotate(-4deg); }
+.shift-dialog[data-appearance="shift-crt"] .shift-dario { filter: grayscale(.8) sepia(.55) hue-rotate(49deg) contrast(1.2); }
+.shift-dialog[data-appearance="shift-terminal"] .shift-dario { border-radius: 50%; filter: sepia(.35) contrast(1.18); }
+.shift-dialog[data-appearance="shift-badge"] .shift-dario { border: 3px solid #775244; filter: saturate(.72); }
+.shift-button, .shift-skip {
+  font: 600 13px var(--mono);
+  color: var(--shift-ink);
+  background: #fbecd0;
+  border: 1px solid #8a7661;
+  min-height: 37px;
+  min-width: 42px;
+  padding: 6px 12px;
+  transition: background 120ms;
+}
+.shift-button:hover, .shift-skip:hover { background: #fff8e9; }
+.shift-button:focus-visible, .shift-skip:focus-visible { outline: 2px solid var(--shift-strong); outline-offset: 2px; }
+.shift-skip { min-height: 29px; border: 0; background: transparent; padding: 3px 0; text-decoration: underline; }
+.shift-instructions, .shift-status { font-size: 12px; margin: 10px auto 12px; line-height: 1.6; }
+.shift-status { min-height: 19px; margin: 10px 0; }
+.shift-board { margin: 9px auto 0; }
+.shift-actions, .shift-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
+.shift-result { margin-top: 38px; }
+.shift-result p { font-size: 13px; line-height: 1.6; margin-bottom: 17px; }
+.shift-dialog[data-result="success"] .shift-result h3 { color: #315535; font-size: 22px; }
+.shift-dialog[data-result="failure"] .shift-result h3 { color: var(--shift-strong); font-size: 22px; }
+.shift-track { position: relative; width: min(100%, 335px); height: 40px; margin: 27px auto 20px; background: #353232; border: 2px solid #392a23; overflow: hidden; }
+.shift-target { position: absolute; inset: 0 auto 0 var(--zone); width: var(--zone-width); background: #719e67; border-inline: 1px solid #c7e2a5; }
+.shift-needle { position: absolute; top: 0; bottom: 0; left: var(--needle, 0%); width: 4px; background: #f8e5c0; transform: translateX(-50%); }
+.shift-maze { width: min(100%, 215px); margin: auto; aspect-ratio: 1; display: grid; grid-template-columns: repeat(5, 1fr); background: #f8e9c9; }
+.shift-cell { display: flex; align-items: center; justify-content: center; position: relative; border: 1px solid transparent; min-width: 0; min-height: 0; }
+.shift-cell.wall-n { border-top-color: #282422; }
+.shift-cell.wall-e { border-right-color: #282422; }
+.shift-cell.wall-s { border-bottom-color: #282422; }
+.shift-cell.wall-w { border-left-color: #282422; }
+.shift-cell .shift-dario { max-width: 87%; max-height: 90%; }
+.shift-cell .shift-logo { max-width: 82%; padding: 2px; }
+.shift-lanes {
+  width: min(100%, 235px);
+  height: 142px;
+  position: relative;
+  margin-inline: auto;
+  overflow: hidden;
+  background: repeating-linear-gradient(90deg, #383745 0, #383745 calc(100% / 3 - 1px), #b19a78 calc(100% / 3 - 1px), #b19a78 calc(100% / 3));
+}
+.shift-lanes .shift-dario { position: absolute; z-index: 1; bottom: 3px; left: var(--player-lane); transform: translateX(-50%); }
+.shift-card { position: absolute; top: var(--card-y, 0%); left: var(--card-lane); transform: translateX(-50%); color: #08294b; background: #a4d7ff; border: 1px solid #fff; font: 600 12px var(--mono); padding: 3px 5px; }
+.shift-training { width: min(100%, 200px); margin: 15px auto; min-height: 76px; display: grid; place-items: center; background: #353232; color: #c9efaf; font: 600 36px var(--mono); }
+@media (max-width: 390px) {
+  .shift-dialog { padding-inline: 12px; }
+  .shift-ticket { gap: 12px; }
+}

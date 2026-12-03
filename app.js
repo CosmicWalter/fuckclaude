@@ -9,9 +9,19 @@ const $ = (selector) => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
 const historic = params.get("view") === "reports";
 const page = document.body.dataset.page;
+let activeShift;
 localizePage();
 for (const anchor of document.querySelectorAll('a[href^="./"]')) {
   anchor.href = keepLanguage(anchor.getAttribute("href"));
+}
+
+function maybeShift(chance) {
+  if (activeShift || Math.random() >= chance) return undefined;
+  activeShift = import("./shift-game.js")
+    .then(({ playShift }) => playShift(language))
+    .catch(() => {})
+    .finally(() => { activeShift = undefined; });
+  return activeShift;
 }
 
 function localized(item) {
@@ -103,6 +113,7 @@ function recordBody(item, newlyOffered) {
 function mountWall() {
   const wall = $("#wall");
   const more = $("#more");
+  const arcade = $("#shift-arcade");
   const openedAt = Date.now();
   let displayed = 0;
 
@@ -115,7 +126,7 @@ function mountWall() {
       if (reveal) tile.classList.add("plate-reveal");
       tile.setAttribute("aria-label", t("profile", { item: item.name }));
       tile.append(portrait(item.avatarSlot), element("span", "serial", item.serial), element("span", "plate-signal"));
-      connectRitual(tile, item, t("received"));
+      connectRitual(tile, item, t("received"), () => maybeShift(.09));
       batch.append(tile);
     }
     wall.append(batch);
@@ -139,10 +150,24 @@ function mountWall() {
     addRecords(compact ? 70 : 108);
     mountMournerCount();
   }, 0));
-  more.addEventListener("click", () => {
+  more.addEventListener("click", async () => {
+    const shift = maybeShift(.16);
+    if (shift) {
+      more.disabled = true;
+      await shift;
+      more.disabled = false;
+    }
     const firstNew = displayed;
     addRecords(displayed + 48, true);
     wall.children[firstNew]?.focus();
+  });
+  arcade.addEventListener("click", async () => {
+    const shift = maybeShift(1);
+    if (!shift) return;
+    arcade.disabled = true;
+    await shift;
+    arcade.disabled = false;
+    arcade.focus();
   });
   mountTerrain($("#terrain"));
   tick();

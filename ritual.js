@@ -31,8 +31,8 @@ export function flowerArrival(id) {
   }
 }
 
-export function connectRitual(tile, item, caption) {
-  tile.addEventListener("click", (event) => {
+export function connectRitual(tile, item, caption, intermission) {
+  tile.addEventListener("click", async (event) => {
     if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
     if (departing) return;
@@ -49,6 +49,8 @@ export function connectRitual(tile, item, caption) {
     } catch {
       // A blocked session store does not prevent following the link.
     }
+    const shift = intermission?.();
+    if (shift) await shift;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       recorded.then(() => location.assign(tile.href));
       return;

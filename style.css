@@ -92,6 +92,7 @@ h1 { font: 400 clamp(40px, 8vw, 105px)/.96 var(--display); letter-spacing: -.045
 .plate:hover .plate-signal, .plate:focus-visible .plate-signal { opacity: 1; }
 .serial { font: 8px/1 var(--mono); letter-spacing: -.05em; }
 .wall-controls { display: flex; justify-content: center; gap: 11px; margin: 21px 0 0; }
+.arcade-link { display: block; margin: 13px auto 0; padding: 3px 2px; border: 0; color: var(--amber); background: transparent; font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
 .button { display: inline-flex; justify-content: center; align-items: center; gap: 14px; background: var(--text); border: 1px solid var(--text); color: #151013; padding: 10px 14px; font-size: 13px; font-weight: 680; transition: background 180ms, border-color 180ms; }
 .button:hover { background: var(--amber); border-color: var(--amber); }
 .button.secondary { color: var(--text); background: transparent; border-color: var(--line); }

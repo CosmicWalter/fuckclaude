@@ -31,7 +31,11 @@ const style = "style-" + styleHash + ".css";
 await Promise.all([
   writeFile(resolve(output, style), stylesheet.code),
   cp("fonts", resolve(output, "fonts"), { recursive: true }),
-  ...["mark.svg", "wall-portraits-first.webp", "wall-portraits-later.webp"].map((file) =>
+  cp("game-art", resolve(output, "game-art"), { recursive: true }).then(async () => {
+    const credits = await readFile("game-art/credits.html", "utf8");
+    await writeFile(resolve(output, "game-art", "credits.html"), credits.replace('href="../style.css"', 'href="../' + style + '"'));
+  }),
+  ...["mark.svg", "wall-portraits-first.webp", "wall-portraits-later.webp", "shift-game.css"].map((file) =>
     cp(file, resolve(output, file))),
   ...["index.html", "archive.html", "case.html", "about.html"].map(async (file) => {
     const html = await readFile(file, "utf8");
