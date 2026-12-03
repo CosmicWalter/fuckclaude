@@ -22,6 +22,7 @@ const copy = {
   wallLabel: ["账号哀悼墙", "Account memorial wall"],
   wallHint: ["挑一块碑，献朵花。", "Pick a plaque. Leave a flower."],
   resentment: ["怨念指数", "Grudge index"],
+  mourners: ["人已悼念", "mourners"],
   moreWall: ["还有一批", "More mourners"],
   read: ["读墓志铭", "Read the epitaphs"],
   service: ["关于这场法事", "About this funeral"],

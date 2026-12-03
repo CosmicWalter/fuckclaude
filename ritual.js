@@ -1,5 +1,8 @@
+import { registerMourner } from "./mourners.js";
+
 const bouquetPrefix = "fuckclaude:flower:";
 const arrivedKey = "fuckclaude:flower-arrival";
+let departing = false;
 
 export function hasFlower(id) {
   try {
@@ -15,6 +18,7 @@ export function leaveFlower(id) {
   } catch {
     // The arrival receipt still works when persistent storage is unavailable.
   }
+  return registerMourner();
 }
 
 export function flowerArrival(id) {
@@ -31,15 +35,22 @@ export function connectRitual(tile, item, caption) {
   tile.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
-    if (document.querySelector(".petal-portal")) return;
-    leaveFlower(item.id);
+    if (departing) return;
+    departing = true;
+    const recorded = leaveFlower(item.id);
+    window.addEventListener("pageshow", function restore(event) {
+      if (!event.persisted) return;
+      departing = false;
+      document.querySelector(".petal-portal")?.remove();
+      window.removeEventListener("pageshow", restore);
+    });
     try {
       sessionStorage.setItem(arrivedKey, item.id);
     } catch {
       // A blocked session store does not prevent following the link.
     }
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      location.assign(tile.href);
+      recorded.then(() => location.assign(tile.href));
       return;
     }
 
@@ -61,13 +72,7 @@ export function connectRitual(tile, item, caption) {
     receipt.textContent = caption;
     portal.append(flower, receipt);
     document.body.append(portal);
-    const timeout = setTimeout(() => location.assign(tile.href), 900);
-    // Safari can restore the actual previous document when the visitor goes back.
-    window.addEventListener("pageshow", function restore(event) {
-      if (!event.persisted) return;
-      clearTimeout(timeout);
-      portal.remove();
-      window.removeEventListener("pageshow", restore);
-    });
+    const animation = new Promise((resolve) => setTimeout(resolve, 900));
+    Promise.all([recorded, animation]).then(() => location.assign(tile.href));
   });
 }

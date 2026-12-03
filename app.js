@@ -2,6 +2,7 @@ import { cases as reports } from "./cases.js";
 import { allRecords, currentCount, formatCount, recordById } from "./memorial.js";
 import { mountTerrain } from "./terrain.js";
 import { keepLanguage, language, localizePage, t } from "./locale.js";
+import { mountMournerCount } from "./mourners.js";
 import { connectRitual, flowerArrival, hasFlower, leaveFlower } from "./ritual.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -94,6 +95,7 @@ function recordBody(item, newlyOffered) {
 }
 
 function mountWall() {
+  mountMournerCount();
   const wall = $("#wall");
   const more = $("#more");
   let records = allRecords().map(localized);

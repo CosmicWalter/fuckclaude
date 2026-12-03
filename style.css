@@ -57,7 +57,10 @@ h1 { font: 400 clamp(40px, 8vw, 105px)/.96 var(--display); letter-spacing: -.045
 .title-period { color: var(--amber); }
 :lang(zh) .title-period { letter-spacing: -.6em; padding-right: .2em; }
 .hero-line { color: var(--muted); font-size: 13px; margin: 13px 0 0; }
-.ritual-hint { display: flex; justify-content: center; align-items: baseline; gap: 8px; color: var(--amber); font-size: 12px; margin: 0 0 17px; }
+.wall-invitation { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 15px; row-gap: 5px; margin: 0 0 17px; }
+.ritual-hint { display: flex; align-items: baseline; gap: 8px; color: var(--amber); font-size: 12px; margin: 0; }
+.mourner-stat { border-left: 1px solid var(--line); padding-left: 15px; margin: 0; color: var(--muted); font: 12px/1.4 var(--mono); white-space: nowrap; }
+.mourner-stat strong { color: var(--text); font-variant-numeric: tabular-nums; }
 .ritual-hint span:first-child { font: 17px/1 var(--display); }
 .counter { display: flex; justify-content: center; align-items: baseline; gap: 11px; margin: 17px 0 0; color: var(--muted); font: 12px/1.2 var(--mono); }
 #counter { color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
@@ -169,6 +172,9 @@ body[data-page="about"] .case-page > p:not(.edition) { color: var(--muted); line
   .brand { font-size: 15px; }
   .brand img { width: 23px; height: 23px; }
   .wall-header h1 { font-size: clamp(42px, 11vw, 58px); }
+  .wall-invitation { column-gap: 8px; }
+  .mourner-stat { padding-left: 8px; }
+  .wall-invitation p { font-size: 10px; }
   :lang(zh) .wall-header h1 { font-size: clamp(35px, 9.5vw, 48px); }
   .site-header nav { gap: 9px; }
   .site-header nav a { font-size: 10px; }
@@ -179,6 +185,10 @@ body[data-page="about"] .case-page > p:not(.edition) { color: var(--muted); line
   .hero-line { font-size: 11px; letter-spacing: 0; }
   .archive-page, .case-page { padding-top: 37px; }
   .page-heading { align-items: start; flex-wrap: wrap; gap: 14px; margin-bottom: 20px; }
+}
+@media (max-width: 360px) {
+  .wall-invitation { flex-direction: column; align-items: center; }
+  .mourner-stat { padding-left: 0; border-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
