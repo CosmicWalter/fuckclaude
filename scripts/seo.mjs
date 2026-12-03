@@ -130,6 +130,9 @@ function pageMarkup(html, file, language, fixed) {
   if (!head.childNodes.some((node) => attribute(node, "name") === "description")) {
     append(head, `<meta name="description" content="${escape(description)}">`);
   }
+  if (fixed && language === "en") {
+    append(head, '<link rel="preload" href="./fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>');
+  }
   const graph = [
     ["og:type", "website"], ["og:site_name", "账号已超度 / Account Laid to Rest"],
     ["og:title", meta.social[index]], ["og:description", description], ["og:url", canonical],
