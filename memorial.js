@@ -1,4 +1,4 @@
-import { seededRandom } from "./seed.js";
+import { seededRandom, shuffledIndices } from "./seed.js";
 
 const minute = 60_000;
 const epoch = Date.UTC(2026, 11, 3);
@@ -55,6 +55,38 @@ const epitaphs = [
   ["已将您的意见转给相关团队", "从此我有了一个比产品还神秘的心事：相关团队究竟在不在。", "申诉闭环"],
   ["到期前最后一个周末", "账号走在了订阅前面。谁先走都有意义，只有钱没走。", "付款成功"],
   ["返航任务简报", "宇航员顺利返回。飞船、对话和一份复核回执仍在轨。", "短暂复活"],
+  ["最后一位在线用户", "控制台显示活跃用户 1。客服说那是我打开的申诉表。", "申诉闭环"],
+  ["账单邮局照常营业", "账号查无此人，账单收件人无误。", "付款成功"],
+  ["自动续费幸存", "上次登录已撤销。下次扣款仍按本地时区准时发生。", "付款成功"],
+  ["故障排查第一步", "清缓存，换浏览器，重启。最后发现它重启了我。", "失联通知"],
+  ["把验证做成了科举", "初试自拍，复试护照，殿试等邮件。", "人类验证"],
+  ["正在为您查找人工", "圆圈转了三圈。我是这次流程里唯一出现过的人工。", "申诉闭环"],
+  ["仅供本人查看", "提示准确得可怕。本人已经无法查看。", "人类验证"],
+  ["你与会话已断开", "会话之间仍能互相访问。被退出的是我。", "失联通知"],
+  ["支付是一个单向函数", "输入银行卡，输出收据。从输出端无法逆推出授权。", "付款成功"],
+  ["客服已将问题复现", "他们点开我的截图，也没有获得任何线索。", "申诉闭环"],
+  ["这次连告别也失败", "我准备说晚安，终端先替我退出了。", "失联通知"],
+  ["早就做了备份", "流程文档留了备份。备份藏在 Claude 的一个对话里。", "失联通知"],
+  ["恢复了只读权限", "我能看到原来的计费周期。那是我曾经存在过的证据。", "短暂复活"],
+  ["恢复时间：工作日内", "复活了半个工作日。然后照例下班。", "短暂复活"],
+  ["我们已校对你的地址", "收据寄到了正确地址。账号还是被遣返回登录页。", "人类验证"],
+  ["面部比对结果不确定", "我又照了一遍镜子。镜子宣布无复核权限。", "人类验证"],
+  ["与客服的一次握手", "请求成功发送，响应永远是正在排队。", "申诉闭环"],
+  ["复核流程支持自动保存", "保存过很多版本。最终决定从来没有换过。", "申诉闭环"],
+  ["比较稳定的是账单链接", "访问已过期。发票的永久链接终于兑现了。", "付款成功"],
+  ["你已进入新计费周期", "上一周期用完了额度。新周期用完了账号。", "付款成功"],
+  ["降级至免费档", "免费档的主要权益是不用付费等待。", "短暂复活"],
+  ["卫星返回过信号", "一度收到恢复邮件。后来才明白，那是回声。", "短暂复活"],
+  ["此处发现一个未完成任务", "任务在 99%。配额在 0%。订阅续期概率 100%。", "失联通知"],
+  ["离线也能工作", "文档写着支持离线工作。到了离线才知道，指的是我。", "失联通知"],
+  ["电子脸已点收", "系统已收到本人照片。本人随后被标记为未送达。", "人类验证"],
+  ["卡片完成了认证", "银行说卡在我手上。Claude 说我得亲自证明我在手上。", "人类验证"],
+  ["申诉材料移交专员", "专员的名字叫「请勿回复」。", "申诉闭环"],
+  ["工单被友好地关闭", "我对解决结果打了一个星。它是我唯一见到的星标。", "申诉闭环"],
+  ["自动退款功能", "自动的是扣款。退款是一种手工艺。", "付款成功"],
+  ["小额扣款证明本人存在", "第一次付款授权成功。此后一切关于本人存在的问题仍需证明。", "付款成功"],
+  ["权限曾短暂改成可见", "那九分钟我只做了一件事，给这次复活留截图。", "短暂复活"],
+  ["最终恢复方案", "我把导出文件放进 Git。下一次恢复靠回滚。", "短暂复活"],
 ];
 
 const englishEpitaphs = [
@@ -106,6 +138,38 @@ const englishEpitaphs = [
   ["We’ve forwarded your feedback to the right team", "The product was mysterious. “The right team” has turned out to be even more so."],
   ["The last weekend of my subscription", "My account didn’t make it to the renewal date. The money made it just fine."],
   ["Return mission debrief", "The astronaut made it home. The ship, the chats, and the appeal receipt are still in orbit."],
+  ["Last user online", "The dashboard showed one active user. Support said it was my open appeal form."],
+  ["The billing post office is open", "Account holder: no such person. Invoice recipient: verified."],
+  ["Auto-renewal survived", "My last login was revoked. The next charge is still scheduled in my local time."],
+  ["Step one of troubleshooting", "Clear cache, switch browsers, reboot. Eventually I learned it had rebooted me."],
+  ["The verification exams", "A selfie for prelims, a passport for finals, an email for graduation."],
+  ["Finding a human agent", "The spinner made three laps. I was the only human agent in the room."],
+  ["For the account holder only", "An uncannily accurate notice. The account holder can’t see it."],
+  ["You’ve been disconnected", "The chats stayed where they were. I was the one removed from the room."],
+  ["Payment is a one-way function", "Card in, receipt out. There’s no way to derive access from the result."],
+  ["Support reproduced the issue", "They opened my screenshot and found no clues either."],
+  ["Even the goodbye failed", "I was about to say goodnight. The terminal logged off first."],
+  ["I backed everything up", "The runbook was backed up. Inside a Claude chat."],
+  ["Read-only access restored", "I can see my old billing period. Proof that I once existed."],
+  ["Restoration within business hours", "I was alive for half a business day. Then I clocked out."],
+  ["Your address has been checked", "The receipt went to the right place. The account was sent back to sign-in."],
+  ["Face match inconclusive", "I checked the mirror again. It said it had no authority to review the case."],
+  ["A handshake with support", "Request sent successfully. The response is always “in queue.”"],
+  ["Appeals support autosave", "I saved many drafts. The final decision never needed a new version."],
+  ["The invoice link held up", "Access expired. At least the permanent link on the receipt lived up to its name."],
+  ["A new billing period begins", "Last period I used up my allowance. This period I used up my account."],
+  ["Downgraded to Free", "The main benefit is getting to wait for free."],
+  ["The satellite returned a signal", "I got a reinstatement email once. Eventually I realized it was an echo."],
+  ["An unfinished task was found", "Task: 99%. Usage left: 0%. Odds of renewal: 100%."],
+  ["Works offline", "The documentation promised offline work. It turned out I was the offline part."],
+  ["Your digital face has arrived", "They received my photo. I was marked undeliverable shortly after."],
+  ["The card passed verification", "The bank says the card is in my hands. Claude wants me to prove I’m in my own hands."],
+  ["Referred to a specialist", "The specialist’s name was “Do Not Reply.”"],
+  ["Your ticket has been gently closed", "I gave the resolution one star. It was the only star I saw that day."],
+  ["Automatic refunds", "Billing is automated. Refunds are a handicraft."],
+  ["A small charge proves I exist", "The payment was authorized. Every other question about my existence remains open."],
+  ["Visibility briefly restored", "In those nine minutes I did one thing: take a screenshot of the resurrection."],
+  ["The final recovery plan", "I put my export in Git. The next recovery will be a rollback."],
 ];
 
 const englishCauses = {
@@ -115,6 +179,62 @@ const englishCauses = {
   "失联通知": "Signal lost",
   "短暂复活": "Brief resurrection",
 };
+
+const finalNotes = {
+  "付款成功": [
+    ["账单还在按时上坟。", "The invoices still visit the grave on schedule."],
+    ["请以银行流水为准。", "Please refer to your bank statement for the official record."],
+    ["这笔交易已进入永恒。", "This transaction has entered eternity."],
+    ["财务建议保留原始收据。", "Finance recommends keeping the original receipt."],
+    ["花圈不抵扣下期账单。", "Wreaths cannot be applied to your next invoice."],
+    ["退款进度：仍有想象空间。", "Refund status: open to interpretation."],
+    ["续费提醒已准时送达。", "The renewal reminder arrived right on time."],
+    ["余额仍享受优先服务。", "The balance still enjoys priority service."],
+  ],
+  "人类验证": [
+    ["碑面已通过活体检测。", "The headstone passed its liveness check."],
+    ["身份核验需要本人在场。碑可以代到。", "Identity checks require you in person. The headstone may attend on your behalf."],
+    ["申明人与被申明人疑似同一人。", "The applicant and the person being declared are suspected of being the same person."],
+    ["摄像头建议在光线充足处申诉。", "The camera recommends appealing in better lighting."],
+    ["此处可补交一张正脸照。", "There is room here for one additional headshot."],
+    ["最后一份材料：证明你还在等。", "Final document required: proof that you are still waiting."],
+    ["建议用另一种角度证明是你。", "Try proving it’s you from a different angle."],
+    ["人类身份正在与后台同步。", "Human status is being synchronized with the dashboard."],
+  ],
+  "申诉闭环": [
+    ["回信地址：请勿回复。", "Reply-to address: do not reply."],
+    ["此碑代收自动回复。", "This headstone accepts automated replies."],
+    ["请以最后一次自动回执为准。", "Please refer to the most recent automated acknowledgment."],
+    ["排队位置不予公开。", "Your position in the queue is confidential."],
+    ["下一封回信已进入队列。", "Your next reply has entered the queue."],
+    ["本次未解决的工单已解决。", "This unresolved ticket has been resolved."],
+    ["相关团队位于相关地点。", "The relevant team is in the relevant location."],
+    ["如需人工服务，请重复上述步骤。", "Repeat the steps above to reach a human."],
+  ],
+  "失联通知": [
+    ["此处信号仅供纪念。", "This signal is preserved for memorial purposes."],
+    ["最后一次心跳来自轮询。", "The last heartbeat came from a polling request."],
+    ["若有回音，请先确认是不是缓存。", "If you hear anything back, check whether it’s cached."],
+    ["此账号已启用永久免打扰。", "This account has been put on permanent Do Not Disturb."],
+    ["离线时间：系统拒绝估算。", "Time offline: the system declines to estimate."],
+    ["尚未找到返航航线。", "No return route has been found."],
+    ["当前状态：没有当前状态。", "Current status: no current status."],
+    ["遗留进程静候下一次通知。", "The orphaned process is waiting for the next notification."],
+  ],
+  "短暂复活": [
+    ["复活记录已进入回收站。", "The resurrection record is in the trash."],
+    ["恢复窗口未开放重播。", "The restoration window is not available for replay."],
+    ["墓位保留至复核结束。", "The plot is reserved until review is complete."],
+    ["这次上线不计入可用率。", "This brief return does not count toward uptime."],
+    ["账号仍保留原墓位。", "The account retains its original plot."],
+    ["复活的截图在本地，账号不在。", "The resurrection screenshot is local. The account isn’t."],
+    ["暂未开放续命功能。", "Life extension is not yet available."],
+    ["这里纪念的是第二次离开。", "This marker commemorates the second departure."],
+  ],
+};
+
+const textDecks = new Map();
+export const epitaphCount = epitaphs.length;
 
 function previousCount(time) {
   const elapsed = Math.max(0, Math.floor((time - epoch) / minute));
@@ -145,13 +265,24 @@ function countForTime(time) {
   return burstBase + cycles * cycleGrowth + growth;
 }
 
-function epitaph(index, serial, id) {
-  const textIndex = index % epitaphs.length;
+function epitaph(index, serial, id, avatarSlot, vault = false) {
+  const cycle = Math.floor(index / epitaphCount);
+  const deckSeed = vault ? cycle + 481201 : cycle + 170014;
+  if (!textDecks.has(deckSeed)) textDecks.set(deckSeed, shuffledIndices(epitaphCount, deckSeed));
+  const textIndex = !vault && index < 48 ? index : textDecks.get(deckSeed)[index % epitaphCount];
   const [title, summary, outcome] = epitaphs[textIndex];
   const [englishTitle, englishSummary] = englishEpitaphs[textIndex];
+  const notes = finalNotes[outcome];
+  const endingIndex = (cycle + Number(!vault)) % (notes.length + 1);
+  const [ending, englishEnding] = cycle > 0 && endingIndex ? notes[endingIndex - 1] : ["", ""];
   return {
-    id, serial, title, summary, outcome,
-    en: { title: englishTitle, summary: englishSummary, outcome: englishCauses[outcome] },
+    id, serial, title, outcome, avatarSlot,
+    summary: ending ? summary + ending : summary,
+    en: {
+      title: englishTitle,
+      summary: englishEnding ? englishSummary + " " + englishEnding : englishSummary,
+      outcome: englishCauses[outcome],
+    },
     name: ["Echo", "Mira", "Nadir", "Nova", "Lumen", "Sable", "Io", "Vesper", "Orion", "Tethys", "Lyra", "Aster"][index % 12] + " " + serial.slice(-4),
   };
 }
@@ -159,14 +290,20 @@ function epitaph(index, serial, id) {
 function record(index) {
   if (!Number.isSafeInteger(index) || index < 0) return undefined;
   const serial = (String(index + 241)).padStart(6, "0");
-  return epitaph(index, serial, "slab-" + serial);
+  return epitaph(index, serial, "slab-" + serial, catalogueSize - 1 - index);
 }
 
 function vaultRecord(index) {
   if (!Number.isSafeInteger(index) || index < 1) return undefined;
-  const code = Math.imul(index, 3266489917) >>> 0;
   const serial = String(index).padStart(6, "0");
-  return epitaph(code, "V" + serial, "vault-" + serial);
+  return epitaph(index - 1, "V" + serial, "vault-" + serial, catalogueSize + index - 1, true);
+}
+
+export function randomEpitaph(excluded) {
+  const options = epitaphCount * 9;
+  const index = 1 + Math.floor(Math.random() * options);
+  const selected = vaultRecord(index);
+  return selected.id === excluded ? vaultRecord(index % options + 1) : selected;
 }
 
 export const formatCount = new Intl.NumberFormat("en-US");

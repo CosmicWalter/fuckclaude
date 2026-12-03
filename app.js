@@ -1,4 +1,4 @@
-import { allRecords, currentCount, formatCount, recordById, wallRecordAt } from "./memorial.js";
+import { allRecords, currentCount, formatCount, randomEpitaph, recordById, wallRecordAt } from "./memorial.js";
 import { avatarAt, mountAvatar } from "./avatars.js";
 import { mountTerrain } from "./terrain.js";
 import { keepLanguage, language, localizePage, t } from "./locale.js";
@@ -95,7 +95,7 @@ function recordBody(item, newlyOffered) {
     if (item.followUp) links.append(link(t("followUp") + " ↗", item.followUp, "text-link"));
     result.append(links);
   } else {
-    result.append(offering(item, newlyOffered));
+    result.append(offering(item, newlyOffered), link(t("randomEpitaph") + " ↗", recordURL(randomEpitaph(item.id)), "text-link"));
   }
   return result;
 }
@@ -114,7 +114,7 @@ function mountWall() {
       const tile = link("", recordURL(item), "plate");
       if (reveal) tile.classList.add("plate-reveal");
       tile.setAttribute("aria-label", t("profile", { item: item.name }));
-      tile.append(portrait(position), element("span", "serial", item.serial), element("span", "plate-signal"));
+      tile.append(portrait(item.avatarSlot), element("span", "serial", item.serial), element("span", "plate-signal"));
       connectRitual(tile, item, t("received"));
       batch.append(tile);
     }
@@ -170,6 +170,9 @@ async function mountArchive() {
   const results = $("#results");
   const filters = $("#filters");
   const more = $("#archive-more");
+  const randomLink = $("#random-epitaph");
+  randomLink.hidden = historic;
+  randomLink.href = recordURL(randomEpitaph());
   let records = allRecords().map(localized);
   if (historic) {
     const { cases } = await import("./cases.js");

@@ -25,6 +25,7 @@ const copy = {
   mourners: ["人已悼念", "mourners"],
   moreWall: ["下一批", "Next batch"],
   read: ["读墓志铭", "Read the epitaphs"],
+  randomEpitaph: ["随便挖一块", "Dig up a random one"],
   service: ["关于这场法事", "About this funeral"],
   profile: ["为 {item} 献花，读墓志铭", "Leave a flower for {item} and read the epitaph"],
   flower: ["献一朵花", "Leave a flower"],

@@ -7,3 +7,13 @@ export function seededRandom(seed) {
     return ((mixed ^ mixed >>> 14) >>> 0) / 4294967296;
   };
 }
+
+export function shuffledIndices(size, seed) {
+  const indices = Array.from({ length: size }, (_, index) => index);
+  const random = seededRandom(seed);
+  for (let index = size - 1; index > 0; index -= 1) {
+    const other = Math.floor(random() * (index + 1));
+    [indices[index], indices[other]] = [indices[other], indices[index]];
+  }
+  return indices;
+}

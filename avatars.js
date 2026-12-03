@@ -1,4 +1,4 @@
-import { seededRandom } from "./seed.js";
+import { seededRandom, shuffledIndices } from "./seed.js";
 
 const cellSize = 48;
 const palette = [
@@ -14,10 +14,38 @@ const palette = [
 ];
 
 export const presetAvatarCount = 250;
+const batchSize = 50;
+const photosPerBatch = 16;
+const photoBatches = new Map();
+const photoOrders = new Map();
+const newPhotoOrder = shuffledIndices(50, 21887);
 
 export function avatarAt(position) {
+  if (position < 0) {
+    const added = -position - 1;
+    const offset = added % 5;
+    if (offset === 1 || offset === 3) {
+      const rank = Math.floor(added / 5) * 2 + (offset === 3 ? 1 : 0);
+      return { kind: "photo", index: newPhotoOrder[rank % newPhotoOrder.length] };
+    }
+    return { kind: "developer", seed: added + 113701, style: added % badges.length };
+  }
   if (position >= presetAvatarCount) {
-    return { kind: "seeded", seed: position + 198_409 };
+    const extra = position - presetAvatarCount;
+    const batch = Math.floor(extra / batchSize);
+    if (!photoBatches.has(batch)) {
+      const slots = shuffledIndices(batchSize, batch + 80917).slice(0, photosPerBatch);
+      slots.sort((first, second) => first - second);
+      photoBatches.set(batch, new Map(slots.map((slot, rank) => [slot, rank])));
+    }
+    const rank = photoBatches.get(batch).get(extra % batchSize);
+    if (rank !== undefined) {
+      const sequence = batch * photosPerBatch + rank;
+      const cycle = Math.floor(sequence / 100);
+      if (!photoOrders.has(cycle)) photoOrders.set(cycle, shuffledIndices(100, cycle + 402891));
+      return { kind: "photo", index: photoOrders.get(cycle)[sequence % 100] };
+    }
+    return { kind: "seeded", seed: Math.imul(position + 1, 2654435761) >>> 0 };
   }
   const group = Math.floor(position / 5);
   const offset = position % 5;
@@ -26,7 +54,7 @@ export function avatarAt(position) {
     return { kind: "photo", index };
   }
   const index = group * 3 + offset / 2;
-  return { kind: "developer", seed: index + 7_137, style: index % 5 };
+  return { kind: "developer", seed: index + 7_137, style: index % badges.length };
 }
 
 function identicon(ctx, random, ink, highlight) {
@@ -109,20 +137,148 @@ function orbital(ctx, random, ink, highlight) {
   ctx.restore();
 }
 
-const badges = [identicon, terminal, robot, pixelCat, orbital];
+function mountains(ctx, random, ink, highlight) {
+  const peak = 17 + Math.floor(random() * 11);
+  ctx.fillStyle = highlight;
+  ctx.beginPath();
+  ctx.arc(9 + random() * 26, 12 + random() * 4, 5.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = ink;
+  ctx.beginPath();
+  ctx.moveTo(3, 37);
+  ctx.lineTo(peak, 13);
+  ctx.lineTo(peak + 9, 25);
+  ctx.lineTo(34, 20);
+  ctx.lineTo(45, 37);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#111521b0";
+  ctx.fillRect(4, 34, 40, 7);
+}
+
+function crystal(ctx, random, ink, highlight) {
+  const x = 20 + random() * 8;
+  const y = 15 + random() * 9;
+  const path = (points, fill) => {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    points.forEach(([px, py], index) => index ? ctx.lineTo(px, py) : ctx.moveTo(px, py));
+    ctx.closePath();
+    ctx.fill();
+  };
+  path([[24, 5], [40, y], [24, 45], [8, y]], ink);
+  path([[24, 5], [40, y], [x, 28], [8, y]], highlight);
+  path([[40, y], [24, 45], [x, 28]], "#19132188");
+}
+
+function waveform(ctx, random, ink, highlight) {
+  const height = 8 + random() * 22;
+  for (let i = 0; i < 9; i += 1) {
+    const bar = 3 + Math.round(random() * height);
+    ctx.fillStyle = i % 3 === 0 ? highlight : ink;
+    ctx.fillRect(7 + i * 4, 23 - Math.floor(bar / 2), 2, bar);
+  }
+  ctx.fillStyle = highlight;
+  ctx.fillRect(8, 40, 11 + random() * 18, 2);
+}
+
+function circuit(ctx, random, ink, highlight) {
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2;
+  for (let row = 0; row < 4; row += 1) {
+    const y = 9 + row * 8;
+    const end = 26 + random() * 13;
+    const bend = 13 + random() * 12;
+    const gap = random() < .5 ? 5 : -5;
+    ctx.beginPath();
+    ctx.moveTo(7, y);
+    ctx.lineTo(bend, y);
+    ctx.lineTo(bend + 4, y + gap);
+    ctx.lineTo(end, y + gap);
+    ctx.stroke();
+    ctx.fillStyle = highlight;
+    ctx.fillRect(end - 2, y + gap - 2, 4, 4);
+  }
+}
+
+function moon(ctx, random, ink, highlight) {
+  const radius = 12 + random() * 5;
+  ctx.fillStyle = ink;
+  ctx.beginPath();
+  ctx.arc(24, 24, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#12172485";
+  for (let i = 0; i < 5; i += 1) {
+    const angle = random() * Math.PI * 2;
+    const distance = radius * .65 * random();
+    ctx.beginPath();
+    ctx.arc(24 + Math.cos(angle) * distance, 24 + Math.sin(angle) * distance, 1 + random() * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = highlight;
+  ctx.fillRect(37, 8, 2, 2);
+  ctx.fillRect(8, 37, 2, 2);
+}
+
+function signal(ctx, random, ink, highlight) {
+  ctx.translate(24, 24);
+  ctx.rotate(random() * Math.PI * 2);
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2.5;
+  for (let i = 0; i < 3; i += 1) {
+    const turn = i * .65 + random() * .3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 6 + i * 5, turn, turn + Math.PI * (1 + random() * .7));
+    ctx.stroke();
+  }
+  ctx.fillStyle = highlight;
+  ctx.fillRect(-2, -2, 4, 4);
+}
+
+function tilework(ctx, random, ink, highlight) {
+  for (let row = 0; row < 4; row += 1) {
+    for (let col = 0; col < 4; col += 1) {
+      const color = random();
+      if (color < .28) continue;
+      const x = 5 + col * 10;
+      const y = 5 + row * 10;
+      ctx.fillStyle = color < .65 ? ink : highlight;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 9, y + (random() < .5 ? 0 : 9));
+      ctx.lineTo(x + (random() < .5 ? 0 : 9), y + 9);
+      ctx.fill();
+    }
+  }
+}
+
+const badges = [identicon, terminal, robot, pixelCat, orbital, mountains, crystal, waveform, circuit, moon, signal, tilework];
 
 function paint(canvas, avatar) {
   const random = seededRandom(avatar.seed);
-  const [background, ink, highlight] = palette[Math.floor(random() * palette.length)];
+  const fallback = palette[Math.floor(random() * palette.length)];
+  const hue = Math.floor(random() * 360);
+  const [background, ink, highlight] = avatar.kind === "seeded"
+    ? [`hsl(${hue} 28% 17%)`, `hsl(${(hue + 28) % 360} 67% 63%)`, `hsl(${(hue + 78) % 360} 78% 82%)`]
+    : fallback;
   const style = avatar.style ?? Math.floor(random() * badges.length);
   const ctx = canvas.getContext("2d");
+  if (!ctx) return;
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, cellSize, cellSize);
   ctx.fillStyle = "#fff1";
   for (let i = 0; i < 30; i += 1) {
     ctx.fillRect(Math.floor(random() * cellSize), Math.floor(random() * cellSize), 1, 1);
   }
+  ctx.save();
+  if (avatar.kind === "seeded") {
+    const angle = (random() - .5) * .48;
+    ctx.translate(24, 24);
+    ctx.rotate(angle);
+    ctx.translate(-24, -24);
+  }
   badges[style](ctx, random, ink, highlight);
+  ctx.restore();
   ctx.strokeStyle = "#ffffff22";
   ctx.strokeRect(.5, .5, cellSize - 1, cellSize - 1);
 }
