@@ -1,3 +1,5 @@
+import { seededRandom } from "./seed.js";
+
 const minute = 60_000;
 const epoch = Date.UTC(2026, 11, 3);
 const base = 314_159_265;
@@ -114,25 +116,57 @@ const englishCauses = {
   "短暂复活": "Brief resurrection",
 };
 
-function countForTime(time) {
+function previousCount(time) {
   const elapsed = Math.max(0, Math.floor((time - epoch) / minute));
   return base + elapsed * 11 + Math.floor(elapsed / 7) * 3;
 }
 
-function record(index) {
-  if (!Number.isInteger(index) || index < 0) return undefined;
+const burstStart = Date.UTC(2026, 11, 3, 6);
+const burstBase = previousCount(burstStart);
+const random = seededRandom(73411);
+let cycleTime = 0;
+let cycleGrowth = 0;
+const bursts = Array.from({ length: 257 }, () => {
+  cycleTime += 2600 + Math.floor(random() * 3900);
+  cycleGrowth += 12 + Math.floor(random() * 136);
+  return { at: cycleTime, growth: cycleGrowth };
+});
+
+function countForTime(time) {
+  if (time < burstStart) return previousCount(time);
+  const elapsed = time - burstStart;
+  const cycles = Math.floor(elapsed / cycleTime);
+  const offset = elapsed % cycleTime;
+  let growth = 0;
+  for (const burst of bursts) {
+    if (burst.at > offset) break;
+    growth = burst.growth;
+  }
+  return burstBase + cycles * cycleGrowth + growth;
+}
+
+function epitaph(index, serial, id) {
   const textIndex = index % epitaphs.length;
   const [title, summary, outcome] = epitaphs[textIndex];
   const [englishTitle, englishSummary] = englishEpitaphs[textIndex];
-  const date = new Date(epoch - (catalogueSize - 1) * interval + index * interval);
-  const serial = (String(index + 241)).padStart(6, "0");
   return {
-    id: "slab-" + serial, serial, date: date.toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" }),
-    title, summary, outcome,
+    id, serial, title, summary, outcome,
     en: { title: englishTitle, summary: englishSummary, outcome: englishCauses[outcome] },
-    portrait: (index * 37) % 100,
     name: ["Echo", "Mira", "Nadir", "Nova", "Lumen", "Sable", "Io", "Vesper", "Orion", "Tethys", "Lyra", "Aster"][index % 12] + " " + serial.slice(-4),
   };
+}
+
+function record(index) {
+  if (!Number.isSafeInteger(index) || index < 0) return undefined;
+  const serial = (String(index + 241)).padStart(6, "0");
+  return epitaph(index, serial, "slab-" + serial);
+}
+
+function vaultRecord(index) {
+  if (!Number.isSafeInteger(index) || index < 1) return undefined;
+  const code = Math.imul(index, 3266489917) >>> 0;
+  const serial = String(index).padStart(6, "0");
+  return epitaph(code, "V" + serial, "vault-" + serial);
 }
 
 export const formatCount = new Intl.NumberFormat("en-US");
@@ -144,8 +178,15 @@ export function allRecords(time = Date.now()) {
 }
 
 export function recordById(id, time = Date.now()) {
+  if (/^vault-\d{6,}$/.test(id || "")) return vaultRecord(Number(id.slice(6)));
   if (!/^slab-\d{6,}$/.test(id || "")) return undefined;
   const index = Number(id.slice(5)) - 241;
   const recent = catalogueSize - 1 + Math.max(0, Math.floor((time - epoch) / interval));
   return index <= recent ? record(index) : undefined;
+}
+
+export function wallRecordAt(position, time = Date.now()) {
+  if (!Number.isSafeInteger(position) || position < 0) return undefined;
+  const newest = catalogueSize - 1 + Math.max(0, Math.floor((time - epoch) / interval));
+  return position < catalogueSize ? record(newest - position) : vaultRecord(position - catalogueSize + 1);
 }

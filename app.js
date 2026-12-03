@@ -1,5 +1,6 @@
 import { cases as reports } from "./cases.js";
-import { allRecords, currentCount, formatCount, recordById } from "./memorial.js";
+import { allRecords, currentCount, formatCount, recordById, wallRecordAt } from "./memorial.js";
+import { avatarAt, mountAvatar } from "./avatars.js";
 import { mountTerrain } from "./terrain.js";
 import { keepLanguage, language, localizePage, t } from "./locale.js";
 import { mountMournerCount } from "./mourners.js";
@@ -40,11 +41,12 @@ function findRecord(id) {
   return item ? localized(item) : undefined;
 }
 
-function portrait(item) {
+function portrait(position) {
+  const avatar = avatarAt(position);
   const image = element("span", "portrait");
-  image.style.setProperty("--portrait-x", (item.portrait % 10) / 9 * 100 + "%");
-  image.style.setProperty("--portrait-y", Math.floor(item.portrait / 10) / 9 * 100 + "%");
+  image.dataset.avatarKind = avatar.kind;
   image.setAttribute("aria-hidden", "true");
+  mountAvatar(image, avatar);
   return image;
 }
 
@@ -98,21 +100,22 @@ function mountWall() {
   mountMournerCount();
   const wall = $("#wall");
   const more = $("#more");
-  let records = allRecords().map(localized);
+  const openedAt = Date.now();
   let displayed = 0;
 
   function addRecords(limit) {
-    const batch = records.slice(displayed, limit);
-    for (const [index, item] of batch.entries()) {
+    const batch = document.createDocumentFragment();
+    for (let position = displayed; position < limit; position += 1) {
+      const item = localized(wallRecordAt(position, openedAt));
       const tile = link("", recordURL(item), "plate");
-      tile.style.setProperty("--delay", Math.min(index, 32) * 13 + "ms");
+      tile.style.setProperty("--delay", Math.min(position - displayed, 32) * 13 + "ms");
       tile.setAttribute("aria-label", t("profile", { item: item.name }));
-      tile.append(portrait(item), element("span", "serial", item.serial), element("span", "plate-signal"));
+      tile.append(portrait(position), element("span", "serial", item.serial), element("span", "plate-signal"));
       connectRitual(tile, item, t("received"));
-      wall.append(tile);
+      batch.append(tile);
     }
-    displayed = Math.min(limit, records.length);
-    more.hidden = displayed >= records.length;
+    wall.append(batch);
+    displayed = limit;
   }
 
   function tick() {
@@ -123,14 +126,6 @@ function mountWall() {
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         counter.animate([{ opacity: .45 }, { opacity: 1 }], { duration: 680, easing: "ease-out" });
       }
-    }
-    const updated = allRecords().map(localized);
-    if (updated[0].id !== records[0].id) {
-      records = updated;
-      const count = displayed;
-      displayed = 0;
-      wall.replaceChildren();
-      addRecords(count);
     }
   }
 
@@ -143,7 +138,7 @@ function mountWall() {
   });
   mountTerrain($("#terrain"));
   tick();
-  setInterval(tick, 15_000);
+  setInterval(tick, 500);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) tick();
   });

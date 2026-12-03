@@ -57,16 +57,16 @@ h1 { font: 400 clamp(40px, 8vw, 105px)/.96 var(--display); letter-spacing: -.045
 .title-period { color: var(--amber); }
 :lang(zh) .title-period { letter-spacing: -.6em; padding-right: .2em; }
 .hero-line { color: var(--muted); font-size: 13px; margin: 13px 0 0; }
-.wall-invitation { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 15px; row-gap: 5px; margin: 0 0 17px; }
+.wall-invitation { display: flex; justify-content: center; margin: 0 0 10px; }
 .ritual-hint { display: flex; align-items: baseline; gap: 8px; color: var(--amber); font-size: 12px; margin: 0; }
-.mourner-stat { border-left: 1px solid var(--line); padding-left: 15px; margin: 0; color: var(--muted); font: 12px/1.4 var(--mono); white-space: nowrap; }
-.mourner-stat strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.wall-stats { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 12px; row-gap: 4px; margin: 0 0 17px; color: var(--muted); font: 11px/1.4 var(--mono); }
+.wall-stats > span { white-space: nowrap; }
+.wall-stats strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.burial-stat { border-left: 1px solid var(--line); padding-left: 12px; }
 .ritual-hint span:first-child { font: 17px/1 var(--display); }
-.counter { display: flex; justify-content: center; align-items: baseline; gap: 11px; margin: 17px 0 0; color: var(--muted); font: 12px/1.2 var(--mono); }
-#counter { color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
-.monolith-scene { position: relative; isolation: isolate; display: grid; justify-items: center; padding: 45px 20px 55px; overflow: hidden; background: #241b20; border: 1px solid #393239; }
-.monolith-scene canvas { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
-.monolith-scene::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 52% 35%, transparent 35%, #08070a76 100%), linear-gradient(0deg, #0c0a0e88, transparent 22%); }
+.monolith-scene { position: relative; isolation: isolate; display: grid; justify-items: center; padding: 45px 20px 55px; overflow: hidden; background: #0c0b0d; border: 1px solid #393239; }
+#terrain { position: absolute; z-index: -2; inset: 0 0 auto; width: 100%; height: min(100%, 900px); }
+.monolith-scene::after { content: ""; position: absolute; inset: 0 0 auto; height: min(100%, 900px); z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 52% 35%, transparent 35%, #08070a76 100%), linear-gradient(0deg, #0c0b0d, transparent 22%); }
 .monolith { position: relative; transform: translateX(8px); width: min(464px, 94%); background: #09090b; box-shadow: -31px 40px 70px #060507c9, 0 0 34px #0e0b10a6; }
 .monolith::before { content: ""; position: absolute; top: 0; left: -22px; bottom: 0; width: 22px; background: linear-gradient(96deg, #1e1b1f, #0a090c 80%); clip-path: polygon(0 1.4%, 100% 0, 100% 100%, 0 98.6%); }
 .monolith::after { content: ""; pointer-events: none; position: absolute; top: 0; left: -22px; right: 0; height: 9px; background: linear-gradient(90deg, #2b242b, #0f0e10); clip-path: polygon(0 100%, 4% 0, 100% 0, 96% 36%); }
@@ -75,7 +75,9 @@ h1 { font: 400 clamp(40px, 8vw, 105px)/.96 var(--display); letter-spacing: -.045
 .plate { aspect-ratio: .76; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 2px; color: #c9b9ad; border: 1px solid #3c333a; border-right-color: #262127; border-bottom-color: #242025; background: linear-gradient(140deg, #302830, #141116 65%); box-shadow: inset 0 0 0 1px #110d12; transition: color 220ms ease, border-color 220ms ease, box-shadow 230ms ease; animation: wall-arrive 530ms both; animation-delay: var(--delay); }
 .plate:hover, .plate:focus-visible { z-index: 1; color: #fde5d5; border-color: #de9573; box-shadow: inset 0 0 0 1px #4d3029, 0 0 23px #e58e6559; }
 .plate:focus-visible { outline-offset: 1px; }
-.portrait { display: block; width: 100%; aspect-ratio: 1; background-image: url("./wall-portraits.webp"); background-size: 1000% 1000%; background-position: var(--portrait-x) var(--portrait-y); background-repeat: no-repeat; }
+.portrait { display: block; width: 100%; aspect-ratio: 1; background: #1d1921; }
+.portrait-photo { background: url("./wall-portraits.webp") var(--portrait-x) var(--portrait-y) / 1000% 1000% no-repeat; }
+.portrait canvas { display: block; width: 100%; height: 100%; }
 .plate .portrait { width: calc(100% - 2px); filter: saturate(.7) brightness(.79); transition: filter 240ms ease; }
 .plate:hover .portrait, .plate:focus-visible .portrait { filter: saturate(1) brightness(1.05); }
 .plate[aria-label] { cursor: pointer; }
@@ -172,9 +174,9 @@ body[data-page="about"] .case-page > p:not(.edition) { color: var(--muted); line
   .brand { font-size: 15px; }
   .brand img { width: 23px; height: 23px; }
   .wall-header h1 { font-size: clamp(42px, 11vw, 58px); }
-  .wall-invitation { column-gap: 8px; }
-  .mourner-stat { padding-left: 8px; }
   .wall-invitation p { font-size: 10px; }
+  .wall-stats { font-size: 10px; column-gap: 8px; }
+  .burial-stat { padding-left: 8px; }
   :lang(zh) .wall-header h1 { font-size: clamp(35px, 9.5vw, 48px); }
   .site-header nav { gap: 9px; }
   .site-header nav a { font-size: 10px; }
@@ -187,8 +189,8 @@ body[data-page="about"] .case-page > p:not(.edition) { color: var(--muted); line
   .page-heading { align-items: start; flex-wrap: wrap; gap: 14px; margin-bottom: 20px; }
 }
 @media (max-width: 360px) {
-  .wall-invitation { flex-direction: column; align-items: center; }
-  .mourner-stat { padding-left: 0; border-left: 0; }
+  .wall-stats { flex-direction: column; align-items: center; }
+  .burial-stat { padding-left: 0; border-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
