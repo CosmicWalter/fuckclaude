@@ -135,6 +135,14 @@ h1 { font: 400 clamp(40px, 8vw, 105px)/.96 var(--display); letter-spacing: -.045
 .case-page h1 { font-size: clamp(44px, 7vw, 85px); margin-bottom: 17px; }
 :lang(zh) .case-page h1 { font-size: clamp(35px, 5.7vw, 64px); }
 body[data-page="about"] .case-page > p:not(.edition) { color: var(--muted); line-height: 1.8; }
+.guide p { color: var(--muted); line-height: 1.8; font-size: 14px; }
+.guide h2 { margin: 28px 0 8px; font: 400 clamp(24px, 4vw, 34px)/1.15 var(--display); }
+.guide:lang(zh) h2 { font-weight: 700; }
+.guide-cases { list-style: none; padding: 0; }
+.guide-cases li { padding: 10px 0; border-top: 1px solid var(--line); }
+.guide-cases a { color: var(--amber); }
+.guide-cases a:hover { text-decoration: underline; }
+.guide-cases p { margin: 5px 0 0; }
 .back { display: inline-block; margin-bottom: 24px; color: var(--muted); font-size: 13px; }
 .record-summary { font-size: 16px; line-height: 1.8; color: var(--muted); margin: 12px 0 24px; }
 .case-page .record-summary { color: #dfd4ce; font: italic 400 clamp(25px, 4vw, 39px)/1.17 var(--display); max-width: 37ch; }

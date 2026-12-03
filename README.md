@@ -1,25 +1,33 @@
-# FuckClaude
+# 账号已超度 · FuckClaude
 
-一座借用《2001：太空漫游》黑碑意象的戏仿网站。碑面使用 [inter-faces](https://github.com/cjdowner/interfaces) 的真人头像素材，墓志铭以虚构账号的口吻调侃封号、扣款和客服循环。
+> Claude 负责封号。我们负责刻碑。
 
-## 本地预览
+一个围绕 **Anthropic Claude 账号封号、申诉与客服** 的独立黑色幽默网站。把《2001：太空漫游》的黑碑立进荒原，给停用账号留一朵花，然后听听它们的最后一句话。
 
-运行 `python3 -m http.server 8097`，打开 <http://127.0.0.1:8097/>。
+[进入哀悼墙](https://cosmicwalter.github.io/fuckclaude/) · [English](https://cosmicwalter.github.io/fuckclaude/en/) · [Claude 封号与申诉记录](https://cosmicwalter.github.io/fuckclaude/zh/claude-account-suspension.html)
 
-要预览发布产物，先运行 `npm ci` 和 `npm run build`，再运行 `python3 -m http.server 8097 --directory public`。
+[![黑碑首页，真人头像和像素图标交错排列](docs/wall.jpg)](https://cosmicwalter.github.io/fuckclaude/)
 
-## 更新与部署
+## 点一块碑，或被拉去打卡
 
-超度账号数是戏仿计数，用固定种子按不等间隔和幅度跳涨。首页可持续加载碑墙，墓志铭索引保留最近 168 条，碑墙直达链接持续可用。每块碑的献花凭据只记录在当前浏览器。真实悼念人数从 12,006 起算，首次献花经 [Abacus](https://v2.jasoncameron.dev/abacus/) 计入共享总数，同一浏览器不重复计数。打开、刷新和查看当前计数只读取，不会增计。系统开启「减少动态效果」时跳过动画。
+- **献花。** 你点过的铭牌会收到一朵花，再翻到墓志铭。同一浏览器的首次献花计入共享悼念人数。
+- **随便挖一块。** 80 条双语原稿搭配附言，组成 720 种文案。同一块碑的遗言刷新后仍是同一条。
+- **达里奥返岗计划。** 随机碰上卡点打卡、报销迷宫、接工牌或强制培训。点「下一批」有 16% 的概率插播，献花时是 9%。玩完或跳过都会继续原操作。
 
-中文与英文共用页面，根据浏览器首选语言自动选择。导航可手动切换，直达链接也接受 `?lang=zh` 或 `?lang=en`。英文展示字体为 Instrument Serif，界面等宽字体为 IBM Plex Mono，中文标题使用系统宋体。仓库附有两份字体授权文件。
+[![达里奥返岗计划里的报销迷宫](docs/arcade.jpg)](https://cosmicwalter.github.io/fuckclaude/#shift-arcade)
 
-推送至 `main` 后，由 GitHub Actions 压缩打包并更新 GitHub Pages。头 250 块碑穿插 150 枚开发者风格头像和 100 张肖像素材，后续每组 50 块里继续随机穿插 16 张肖像。后半张肖像图集只在翻阅时加载，仅绘制可视区域附近的程序头像。
+> 「已分配工位。下一个会议讨论如何减少会议。」
 
-墓志铭由 `memorial.js` 中的 80 条双语原稿构成，每条可搭配对应主题的 8 段附言。种子决定单块碑的文案，同一个链接刷新后保持一致。随机入口从原稿和组合中抽选，早期公开记录由 `cases.js` 保留。
+[公开记录](https://cosmicwalter.github.io/fuckclaude/zh/claude-account-suspension.html)汇总 Claude 用户自述的账号停用、身份核验、申诉和退款问题，并附 Anthropic 官方说明。碑墙文案和持续跳动的超度账号数属于戏仿。
 
-## 达里奥返岗计划
+## 本地运行
 
-首页可以手动开一局。每次点「下一批」有 16% 的概率遇到插播，点铭牌献花时是 9%。四类关卡随机轮换，同一页面里连续开局避开上一关，关卡参数、肖像和站牌也会随机变化。跳过或结束后会继续原操作。游戏、样式和图片均按需加载。
+```sh
+npm ci
+npm run build
+python3 -m http.server 8097 --directory public
+```
 
-玩法参考 [MDN 的 HTML 游戏教程](https://developer.mozilla.org/en-US/docs/Games/Tutorials)。本站关卡独立实现。肖像、百度标志及各自署名在 `game-art/credits.html`。
+打开 <http://127.0.0.1:8097/>。推送到 `main` 后，GitHub Actions 会构建并部署到 GitHub Pages。构建同时输出可直接抓取的[中文](https://cosmicwalter.github.io/fuckclaude/zh/)和[英文](https://cosmicwalter.github.io/fuckclaude/en/)页面，以及 [sitemap.xml](https://cosmicwalter.github.io/fuckclaude/sitemap.xml)。
+
+头像来自 [inter-faces](https://github.com/cjdowner/interfaces) 和种子生成图案。返岗计划的肖像与标志署名见[素材页](https://cosmicwalter.github.io/fuckclaude/game-art/credits.html)。共享悼念人数由 [Abacus](https://v2.jasoncameron.dev/abacus/) 存储。
