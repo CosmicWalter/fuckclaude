@@ -5,7 +5,6 @@ import { mountTerrain } from "./terrain.js";
 const $ = (selector) => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
 const historic = params.get("view") === "reports";
-const archiveURL = "./archive.html" + (historic ? "?view=reports" : "");
 const page = document.body.dataset.page;
 
 function element(tag, className, text) {
@@ -29,41 +28,54 @@ function findRecord(id) {
   return recordById(id) || reports.find((item) => item.id === id);
 }
 
-function mark(item) {
-  const glyph = element("span", "glyph");
-  glyph.setAttribute("aria-hidden", "true");
-  const code = item.code ?? 2415;
-  for (let row = 0; row < 5; row += 1) {
-    for (let col = 0; col < 5; col += 1) {
-      const bit = row * 3 + Math.min(col, 4 - col);
-      glyph.append(element("i", (code >>> bit) & 1 ? "lit" : ""));
-    }
-  }
-  return glyph;
+function portrait(item) {
+  const image = element("span", "portrait");
+  image.style.setProperty("--portrait-x", (item.portrait % 10) / 9 * 100 + "%");
+  image.style.setProperty("--portrait-y", Math.floor(item.portrait / 10) / 9 * 100 + "%");
+  image.setAttribute("aria-hidden", "true");
+  return image;
 }
 
-function field(label, value) {
-  const field = element("div");
-  field.append(element("dt", "", label), element("dd", "", value || "—"));
-  return field;
+function offering(item) {
+  const button = element("button", "button secondary", "供一枚 Token");
+  button.type = "button";
+  const key = "fuckclaude:offering:" + item.id;
+  let offered = false;
+  try {
+    offered = localStorage.getItem(key) === "1";
+  } catch {
+    // In private contexts the offering can still be made in the current dialog.
+  }
+  function showOffering() {
+    button.textContent = "已供奉 · 余额未扣";
+    button.disabled = true;
+  }
+  if (offered) showOffering();
+  button.addEventListener("click", () => {
+    try {
+      localStorage.setItem(key, "1");
+    } catch {
+      // Storage is optional for this interaction.
+    }
+    showOffering();
+  });
+  return button;
 }
 
 function recordBody(item, compact) {
   const result = document.createDocumentFragment();
   const isReport = Boolean(item.url);
-  result.append(element("p", "edition", isReport ? "公开自述 / " + item.platform : "平行世界 / " + item.name));
+  result.append(element("p", "edition", isReport ? "早期公开自述 / " + item.platform : item.name + " / " + item.outcome));
   const title = element(compact ? "h2" : "h1", "", item.title);
   if (compact) title.id = "peek-title";
-  const facts = element("dl", "record-facts");
-  facts.append(field("日期", item.date), field("状态", item.outcome), field("地区", item.city || item.region));
-  if (!compact) facts.append(field("产品", item.product));
-  result.append(title, element("p", "record-summary", item.summary), facts);
+  result.append(title, element("p", "record-summary", item.summary));
   const links = element("div", "record-links");
+  if (!isReport) links.append(offering(item));
   if (compact) {
-    links.append(link("查看完整档案 ↗", recordURL(item), "button"));
+    links.append(link("墓碑链接 ↗", recordURL(item), "text-link"));
   } else if (isReport) {
-    links.append(link("阅读原帖 ↗", item.url, "button"));
-    if (item.followUp) links.append(link("查看后续 ↗", item.followUp, "button secondary"));
+    links.append(link("阅读原帖 ↗", item.url, "text-link"));
+    if (item.followUp) links.append(link("查看后续 ↗", item.followUp, "text-link"));
   }
   result.append(links);
   return result;
@@ -87,9 +99,8 @@ function mountWall() {
       const tile = element("button", "plate");
       tile.type = "button";
       tile.style.setProperty("--delay", Math.min(index, 32) * 13 + "ms");
-      tile.style.setProperty("--shade", (item.code % 8) * 3 + 12 + "%");
-      tile.setAttribute("aria-label", item.name + "，" + item.outcome);
-      tile.append(mark(item), element("span", "serial", item.serial));
+      tile.setAttribute("aria-label", item.name + "，" + item.title);
+      tile.append(portrait(item), element("span", "serial", item.serial), element("span", "plate-signal"));
       tile.addEventListener("click", () => peek(item));
       wall.append(tile);
     }
@@ -134,12 +145,11 @@ function mountWall() {
 }
 
 function row(item) {
-  const date = element("time", "", item.date);
-  date.dateTime = item.date;
+  const byline = element("span", "archive-byline", item.name || item.platform);
   const title = element("div", "row-title");
-  title.append(element("strong", "", item.title), element("small", "", [item.name || item.platform, item.product, item.city].filter(Boolean).join(" · ")));
+  title.append(element("strong", "", item.title), element("small", "", item.summary));
   const itemLink = link("", recordURL(item), "archive-row");
-  itemLink.append(date, title, element("span", "status", item.outcome), element("span", "arrow", "↗"));
+  itemLink.append(byline, title, element("span", "status", item.outcome), element("span", "arrow", "↗"));
   return itemLink;
 }
 
@@ -150,10 +160,10 @@ function mountArchive() {
   let records = historic ? [...reports].sort((a, b) => b.date.localeCompare(a.date)) : allRecords();
   let view = "timeline";
   let limit = 24;
-  let region = "";
+  let cause = "";
 
   if (historic) {
-    $("#edition-label").textContent = "公开自述 / REPORTS";
+    $("#edition-label").textContent = "早期公开自述";
     $("#archive-title").textContent = "早期公开记录";
   }
   filters.elements.type.append(...[...new Set(records.map((item) => item.outcome))].sort().map((value) => new Option(value, value)));
@@ -162,42 +172,38 @@ function mountArchive() {
     const terms = filters.elements.q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const status = filters.elements.type.value;
     const matching = records.filter((item) => (!status || item.outcome === status) &&
-      terms.every((term) => [item.title, item.summary, item.product, item.city, item.region, item.name]
+      terms.every((term) => [item.title, item.summary, item.name, item.outcome]
         .join(" ").toLowerCase().includes(term)));
-    $("#result-count").textContent = matching.length + " 条记录";
+    $("#result-count").textContent = matching.length + (historic ? " 条记录" : " 块碑");
     const content = document.createDocumentFragment();
     more.hidden = true;
-    if (matching.length && view === "regions") {
+    if (matching.length && view === "causes") {
       const groups = new Map();
       for (const item of matching) {
-        const label = item.region || "地区未知";
+        const label = item.outcome;
         if (!groups.has(label)) groups.set(label, []);
         groups.get(label).push(item);
       }
-      const panel = element("section", "region-list");
+      const panel = element("section", "cause-list");
       for (const [label, items] of [...groups].sort((a, b) => b[1].length - a[1].length)) {
-        const toggle = element("button", "region-row");
+        const toggle = element("button", "cause-row");
         toggle.type = "button";
-        toggle.setAttribute("aria-expanded", String(region === label));
-        const bar = element("span", "bar");
-        const fill = element("i");
-        fill.style.width = 100 * items.length / matching.length + "%";
-        bar.append(fill);
-        toggle.append(element("span", "", label), bar, element("strong", "", items.length));
+        toggle.setAttribute("aria-expanded", String(cause === label));
+        toggle.append(element("span", "", label), element("strong", "", items.length + " 块碑"), element("span", "arrow", cause === label ? "−" : "+"));
         toggle.addEventListener("click", () => {
-          region = region === label ? "" : label;
+          cause = cause === label ? "" : label;
           render();
-          [...results.querySelectorAll(".region-row")].find((button) => button.firstChild.textContent === label)?.focus();
+          [...results.querySelectorAll(".cause-row")].find((button) => button.firstChild.textContent === label)?.focus();
         });
         panel.append(toggle);
-        if (region === label) panel.append(...items.map(row));
+        if (cause === label) panel.append(...items.map(row));
       }
       content.append(panel);
     } else if (matching.length) {
       content.append(...matching.slice(0, limit).map(row));
       more.hidden = matching.length <= limit;
     } else {
-      content.append(element("p", "empty", "没有符合条件的记录。"));
+      content.append(element("p", "empty", "这块地还空着。"));
     }
     results.replaceChildren(content);
   }
@@ -205,7 +211,7 @@ function mountArchive() {
   filters.addEventListener("submit", (event) => event.preventDefault());
   filters.addEventListener("input", () => {
     limit = 24;
-    region = "";
+    cause = "";
     render();
   });
   for (const toggle of document.querySelectorAll("[data-view]")) {
@@ -234,16 +240,13 @@ function mountArchive() {
 function mountCase() {
   const item = findRecord(params.get("id"));
   const container = $("#case");
-  const back = link("← 返回档案", item?.url ? "./archive.html?view=reports" : archiveURL, "back");
-  container.append(back);
+  container.append(link("← 返回碑林", item?.url ? "./archive.html?view=reports" : "./archive.html", "back"));
   if (!item) {
-    container.append(element("h1", "", "找不到这条记录"));
+    container.append(element("h1", "", "这块碑没找到。"));
     return;
   }
   document.title = item.title + " · FuckClaude";
-  const portrait = element("div", "record-glyph");
-  portrait.append(mark(item));
-  container.append(portrait, recordBody(item, false));
+  container.append(recordBody(item, false));
 }
 
 if (page === "wall") mountWall();

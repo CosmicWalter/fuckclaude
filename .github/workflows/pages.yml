@@ -27,7 +27,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir public
-          cp index.html archive.html case.html about.html style.css app.js cases.js memorial.js terrain.js mark.svg public/
+          cp index.html archive.html case.html about.html style.css app.js cases.js memorial.js terrain.js mark.svg wall-portraits.webp public/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
