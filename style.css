@@ -1,3 +1,19 @@
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("./fonts/instrument-serif.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("./fonts/instrument-serif-italic.woff2") format("woff2");
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("./fonts/ibm-plex-mono.woff2") format("woff2");
+  font-display: swap;
+}
 :root {
   color-scheme: dark;
   --bg: #101011;
@@ -7,7 +23,8 @@
   --amber: #edaa87;
   --face: #09090b;
   --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
-  font-family: "Instrument Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --display: "Instrument Serif", "Songti SC", "Noto Serif CJK SC", SimSun, Georgia, serif;
+  font-family: "IBM Plex Mono", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   background: var(--bg);
   color: var(--text);
   scroll-behavior: smooth;
@@ -26,19 +43,24 @@ button { cursor: pointer; }
 .site-header nav { display: flex; gap: 32px; align-items: center; }
 .site-header nav a { color: var(--muted); padding: 23px 0; font-size: 13px; position: relative; white-space: nowrap; }
 .site-header nav a:hover, .site-header nav a[aria-current] { color: var(--text); }
+.locale-toggle { border-left: 1px solid var(--line); padding-inline-start: 12px !important; color: var(--amber) !important; }
 .site-header nav a[aria-current]::after { content: ""; position: absolute; bottom: -1px; left: 0; width: 100%; height: 1px; background: var(--amber); }
 main { flex: 1; }
 h1, h2, p { margin-top: 0; }
-h1 { font-size: clamp(39px, 7vw, 90px); line-height: 1.03; letter-spacing: -.088em; font-weight: 750; margin-bottom: 0; }
+h1 { font: 400 clamp(40px, 8vw, 105px)/.96 var(--display); letter-spacing: -.045em; margin-bottom: 0; }
+:lang(zh) h1 { letter-spacing: -.07em; line-height: 1.08; font-weight: 700; }
 .edition { color: var(--amber); display: flex; gap: 10px; align-items: center; font: 600 10px/1.5 var(--mono); letter-spacing: .16em; margin: 0 0 11px; }
-.edition i, .counter i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #f39970; box-shadow: 0 0 10px #ed8c6377; }
-.wall-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 23px; padding: 37px 0 25px; }
-.wall-header h1 { font-size: clamp(40px, 5.4vw, 76px); }
-.wall-header h1 span { color: var(--amber); }
-.hero-line { color: var(--muted); font-size: 14px; letter-spacing: .04em; margin: 12px 0 0; }
-.counter { display: grid; justify-items: end; gap: 6px; font: 600 11px/1.2 var(--mono); color: var(--muted); }
-.counter span:first-child { font-size: clamp(22px, 4.5vw, 58px); font-weight: 550; font-variant-numeric: tabular-nums; color: var(--text); letter-spacing: -.065em; }
-.counter i { margin-left: 3px; }
+.edition i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #f39970; box-shadow: 0 0 10px #ed8c6377; }
+.wall-header { text-align: center; padding: 43px 0 16px; }
+.wall-header h1 { font-size: clamp(55px, 8.5vw, 119px); }
+:lang(zh) .wall-header h1 { font-size: clamp(40px, 6.2vw, 90px); }
+.title-period { color: var(--amber); }
+:lang(zh) .title-period { letter-spacing: -.6em; padding-right: .2em; }
+.hero-line { color: var(--muted); font-size: 13px; margin: 13px 0 0; }
+.ritual-hint { display: flex; justify-content: center; align-items: baseline; gap: 8px; color: var(--amber); font-size: 12px; margin: 0 0 17px; }
+.ritual-hint span:first-child { font: 17px/1 var(--display); }
+.counter { display: flex; justify-content: center; align-items: baseline; gap: 11px; margin: 17px 0 0; color: var(--muted); font: 12px/1.2 var(--mono); }
+#counter { color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
 .monolith-scene { position: relative; isolation: isolate; display: grid; justify-items: center; padding: 45px 20px 55px; overflow: hidden; background: #241b20; border: 1px solid #393239; }
 .monolith-scene canvas { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
 .monolith-scene::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 52% 35%, transparent 35%, #08070a76 100%), linear-gradient(0deg, #0c0a0e88, transparent 22%); }
@@ -53,6 +75,8 @@ h1 { font-size: clamp(39px, 7vw, 90px); line-height: 1.03; letter-spacing: -.088
 .portrait { display: block; width: 100%; aspect-ratio: 1; background-image: url("./wall-portraits.webp"); background-size: 1000% 1000%; background-position: var(--portrait-x) var(--portrait-y); background-repeat: no-repeat; }
 .plate .portrait { width: calc(100% - 2px); filter: saturate(.7) brightness(.79); transition: filter 240ms ease; }
 .plate:hover .portrait, .plate:focus-visible .portrait { filter: saturate(1) brightness(1.05); }
+.plate[aria-label] { cursor: pointer; }
+.plate:focus-visible .plate-signal, .plate:hover .plate-signal { color: #ffe2bd; }
 .plate-signal { position: absolute; top: 3px; right: 3px; width: 3px; height: 3px; border-radius: 50%; background: #d5785f; box-shadow: 0 0 4px #e08061b0; opacity: .5; }
 .plate:hover .plate-signal, .plate:focus-visible .plate-signal { opacity: 1; }
 .serial { font: 8px/1 var(--mono); letter-spacing: -.05em; }
@@ -61,7 +85,7 @@ h1 { font-size: clamp(39px, 7vw, 90px); line-height: 1.03; letter-spacing: -.088
 .button:hover { background: var(--amber); border-color: var(--amber); }
 .button.secondary { color: var(--text); background: transparent; border-color: var(--line); }
 .button.secondary:hover { background: #262027; border-color: #7a645f; }
-.button:disabled { cursor: default; border-color: #75584b; color: var(--amber); }
+.button:disabled { cursor: default; }
 .text-link { display: inline-block; color: var(--amber); font-size: 13px; text-underline-offset: 4px; }
 .text-link:hover { text-decoration: underline; }
 .site-footer { margin-top: 43px; padding: 17px 0 21px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 15px; font-size: 12px; color: var(--muted); }
@@ -83,7 +107,8 @@ h1 { font-size: clamp(39px, 7vw, 90px); line-height: 1.03; letter-spacing: -.088
 .archive-row:hover, .archive-row:focus-visible { background: #221a20; }
 .archive-byline, .archive-row .status { color: var(--amber); font: 11px/1.5 var(--mono); white-space: nowrap; }
 .row-title { display: grid; gap: 4px; }
-.row-title strong { font-size: 15px; }
+.row-title strong { font: 400 clamp(20px, 3vw, 28px)/1.08 var(--display); }
+:lang(zh) .row-title strong { font-size: 17px; font-weight: 700; }
 .row-title small { color: var(--muted); font-size: 11px; }
 .arrow { color: var(--muted); }
 .archive-more { margin: 20px 0; }
@@ -93,27 +118,39 @@ h1 { font-size: clamp(39px, 7vw, 90px); line-height: 1.03; letter-spacing: -.088
 .cause-row .arrow { text-align: right; }
 .empty { padding-block: 20px; color: var(--muted); }
 .case-page { max-width: 760px; }
-.case-page h1 { font-size: clamp(35px, 6vw, 64px); margin-bottom: 17px; }
-.case-page > p:not(.edition) { color: var(--muted); line-height: 1.8; }
+.case-page h1 { font-size: clamp(44px, 7vw, 85px); margin-bottom: 17px; }
+:lang(zh) .case-page h1 { font-size: clamp(35px, 5.7vw, 64px); }
+body[data-page="about"] .case-page > p:not(.edition) { color: var(--muted); line-height: 1.8; }
 .back { display: inline-block; margin-bottom: 24px; color: var(--muted); font-size: 13px; }
 .record-summary { font-size: 16px; line-height: 1.8; color: var(--muted); margin: 12px 0 24px; }
-#peek-content .record-summary, .case-page .record-summary { color: #dfd4ce; font-size: clamp(16px, 3vw, 20px); }
+.case-page .record-summary { color: #dfd4ce; font: italic 400 clamp(25px, 4vw, 39px)/1.17 var(--display); max-width: 37ch; }
+:lang(zh) .case-page .record-summary { font-style: normal; font-size: clamp(19px, 3.1vw, 27px); line-height: 1.65; }
 .record-links { clear: both; display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .about-links { display: grid; margin-top: 23px; }
 .about-links a { display: flex; justify-content: space-between; padding: 14px 0; border-top: 1px solid var(--line); font-size: 14px; }
-dialog { width: min(560px, calc(100% - 30px)); max-width: none; color: var(--text); background: #171417; border: 1px solid #735c59; padding: 25px; }
-dialog[open] { animation: dialog-arrive 210ms ease-out both; }
-dialog::backdrop { background: #0504079e; backdrop-filter: blur(4px); }
-dialog h2 { font-size: clamp(23px, 4.8vw, 34px); letter-spacing: -.05em; margin: 5px 0; }
-.close { float: right; background: none; border: 0; color: var(--muted); font: 24px/1 var(--mono); }
+.flower-note { display: flex; align-items: center; gap: 9px; margin-top: 35px; color: var(--amber); font: 12px/1.5 var(--mono); }
+.flower-symbol { font: 24px/1 var(--display); }
+.flower-receipt:focus { outline-offset: 5px; }
+.petal-portal { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; background: #100d11; overflow: hidden; animation: ritual-dark 900ms both; }
+.portal-flower { position: absolute; width: 98px; height: 98px; display: grid; place-items: center; animation: ritual-carry 900ms both cubic-bezier(.25, .7, .31, 1); }
+.portal-flower i { position: absolute; width: 18px; height: 76px; transform: rotate(var(--angle)); }
+.portal-flower i::before { content: ""; position: absolute; top: 0; left: 0; width: 18px; height: 31px; background: #e9a68d; border-radius: 90% 90% 42% 42%; transform-origin: center 38px; animation: ritual-petal 900ms both ease-in-out; }
+.portal-flower::after { content: ""; width: 13px; height: 13px; background: #f8d6a9; border-radius: 50%; box-shadow: 0 0 17px #eaa48d; animation: ritual-stone 900ms both; }
+.portal-caption { color: var(--amber); align-self: center; transform: translateY(76px); font-size: 12px; letter-spacing: .12em; animation: ritual-caption 900ms both; }
+.case-page.arriving > * { animation: reveal-inscription 560ms cubic-bezier(.23, .72, .24, 1) both; }
+@keyframes ritual-dark { 0% { background: #100d1100; } 43% { background: #100d11f5; } 100% { background: var(--bg); } }
+@keyframes ritual-carry { 0% { transform: translate(var(--start-x), var(--start-y)) scale(.19) rotate(-36deg); } 48%, 65% { transform: translate(0, 0) scale(1) rotate(0); } 100% { transform: translate(0, -12px) scale(.68); } }
+@keyframes ritual-petal { 0% { opacity: .3; transform: scale(.31) translateY(12px); } 46%, 64% { opacity: 1; transform: scale(1) translateY(0); } 90%, 100% { opacity: 0; transform: scale(.21) translateY(10px); } }
+@keyframes ritual-stone { 0%, 65% { transform: scale(1); } 100% { border-radius: 2px; transform: scale(1.9, 3.1); box-shadow: none; background: #493237; } }
+@keyframes ritual-caption { 0%, 30%, 92%, 100% { opacity: 0; } 44%, 77% { opacity: 1; } }
+@keyframes reveal-inscription { from { opacity: .05; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 [hidden] { display: none !important; }
 .sr-only { position: absolute; overflow: hidden; clip-path: inset(50%); width: 1px; height: 1px; white-space: nowrap; }
 @keyframes wall-arrive { from { opacity: .2; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@keyframes dialog-arrive { from { opacity: .2; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 @media (max-width: 760px) {
   .shell, .archive-page, .case-page { width: calc(100% - 36px); }
   .site-header nav { gap: 16px; }
-  .wall-header { padding-top: 25px; gap: 8px; }
+  .wall-header { padding-top: 30px; }
   .edition { font-size: 8px; letter-spacing: .13em; gap: 6px; }
   .monolith-scene { padding: 35px 13px 40px; }
   .monolith { transform: translateX(5px); }
@@ -131,10 +168,11 @@ dialog h2 { font-size: clamp(23px, 4.8vw, 34px); letter-spacing: -.05em; margin:
   .site-header nav a { font-size: 12px; padding: 20px 0; }
   .brand { font-size: 15px; }
   .brand img { width: 23px; height: 23px; }
-  .wall-header h1 { font-size: clamp(26px, 7.4vw, 40px); white-space: nowrap; }
-  .counter { font-size: 9px; margin-bottom: 2px; }
-  .counter span:first-child { font-size: clamp(18px, 5.7vw, 27px); }
-  .wall-header { gap: 8px; padding-bottom: 16px; }
+  .wall-header h1 { font-size: clamp(42px, 11vw, 58px); }
+  :lang(zh) .wall-header h1 { font-size: clamp(35px, 9.5vw, 48px); }
+  .site-header nav { gap: 9px; }
+  .site-header nav a { font-size: 10px; }
+  .locale-toggle { padding-inline-start: 7px !important; }
   .edition { max-width: 200px; }
   .wall { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .plate { gap: 3px; }

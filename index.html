@@ -13,27 +13,28 @@
 <body data-page="wall">
   <header class="site-header shell">
     <a class="brand" href="./"><img src="./mark.svg" width="29" height="29" alt="">FuckClaude<span>.</span></a>
-    <nav aria-label="导航"><a href="./" aria-current="page">哀悼墙</a><a href="./archive.html">墓志铭</a><a href="./about.html">关于</a></nav>
+    <nav aria-label="导航" data-label="navigation"><a href="./" aria-current="page" data-copy="wall">哀悼墙</a><a href="./archive.html" data-copy="epitaphs">墓志铭</a><a href="./about.html" data-copy="about">关于</a><a id="locale-toggle" class="locale-toggle" href="?lang=en" lang="en" hreflang="en">EN</a></nav>
   </header>
   <main class="shell">
     <section class="wall-section" aria-labelledby="wall-title">
       <div class="wall-header">
-        <div><p class="edition"><i></i> CLAUDE / ACCOUNT ON HOLD</p><h1 id="wall-title">账号已超度<span>。</span></h1><p class="hero-line">Claude 负责封号。我们负责刻碑。</p></div>
-        <div class="counter"><span id="counter" aria-live="off">314,159,265</span><span>怨念指数 <i></i></span></div>
+        <h1 id="wall-title"><span data-copy="homeTitle">账号已超度</span><span class="title-period" data-copy="period">。</span></h1>
+        <p class="hero-line" data-copy="homeLine">Claude 负责封号。我们负责刻碑。</p>
       </div>
+      <p class="ritual-hint"><span aria-hidden="true">✳</span><span data-copy="wallHint">挑一块碑，献朵花。</span></p>
       <div class="monolith-scene">
         <canvas id="terrain" aria-hidden="true"></canvas>
         <div class="monolith">
           <div class="stone-face">
-            <div id="wall" class="wall" aria-label="账号哀悼墙"></div>
+            <div id="wall" class="wall" aria-label="账号哀悼墙" data-label="wallLabel"></div>
           </div>
         </div>
       </div>
-      <noscript><p>启用 JavaScript 后可浏览哀悼墙。</p></noscript>
-      <div class="wall-controls"><button type="button" id="more" class="button secondary">还有一批 <span aria-hidden="true">↓</span></button><a class="button" href="./archive.html">读墓志铭 <span aria-hidden="true">↗</span></a></div>
+      <noscript><p>启用 JavaScript 后可浏览哀悼墙。 Enable JavaScript to visit the wall.</p></noscript>
+      <p class="counter"><span data-copy="resentment">怨念指数</span> <span id="counter" aria-live="off">314,159,265</span></p>
+      <div class="wall-controls"><button type="button" id="more" class="button secondary"><span data-copy="moreWall">还有一批</span><span aria-hidden="true">↓</span></button><a class="button" href="./archive.html"><span data-copy="read">读墓志铭</span><span aria-hidden="true">↗</span></a></div>
     </section>
   </main>
-  <footer class="site-footer shell"><span>FuckClaude.</span><a href="./about.html">关于这场法事</a></footer>
-  <dialog id="peek" aria-labelledby="peek-title"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><div id="peek-content"></div></dialog>
+  <footer class="site-footer shell"><span>FuckClaude.</span><a href="./about.html" data-copy="service">关于这场法事</a></footer>
 </body>
 </html>

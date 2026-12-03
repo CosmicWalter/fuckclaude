@@ -55,6 +55,65 @@ const epitaphs = [
   ["返航任务简报", "宇航员顺利返回。飞船、对话和一份复核回执仍在轨。", "短暂复活"],
 ];
 
+const englishEpitaphs = [
+  ["Payment accepted. Login declined.", "My bank says I’m a person. Trust & Safety has reserved judgment."],
+  ["Prove you’re you", "I passed the liveness check. My account didn’t."],
+  ["A closed-loop appeal", "I asked for a human. They put me through to another bot."],
+  ["We saved you a place", "Your chats are safe. So safe that even you can’t see them."],
+  ["A trial shorter than a boot screen", "It never got to say hello. I managed goodbye."],
+  ["Your feedback matters to us", "Three replies. Three slightly different ways to describe the same locked door."],
+  ["I thought overspending meant loyalty", "Before I upgraded, my allowance reset every five hours. Afterward, they reset the user."],
+  ["A small service for the account", "My appeal worked. I was alive for fourteen minutes. The second funeral was tasteful."],
+  ["Your receipts will never leave you", "The invoices keep coming. Even the billing system has better long-term memory than I do."],
+  ["I have one compliant request", "I asked why I was banned. Support suggested using Claude to analyze the email."],
+  ["Think through this step by step", "It took two steps. First it billed me. Then it stopped."],
+  ["Sorry, I can’t help with that", "Its final refusal was a little more thorough. It used to give a reason."],
+  ["A human was in the loop", "The human was there to submit a passport and wait."],
+  ["The only thing missing from the database", "Every chat is still there. All it’s missing is me."],
+  ["We received your appeal", "The next email said the same thing. At least two things were received."],
+  ["The highest level of service", "Priority builds. Priority support. Priority farewell letter."],
+  ["Congratulations on passing verification", "The website says it’s me. The terminal disagrees. We’ve agreed to keep our separate findings."],
+  ["Please try again later", "It turns out “later” is their longest subscription tier."],
+  ["The door opened once", "I backed up my chats. I suppose that was the risk-training portion of the service."],
+  ["Your account is protected", "It’s very well protected. Even the account holder can’t get in."],
+  ["I added support to the channel", "The bot asked what the issue was. I sent it the bot’s first reply."],
+  ["I submitted a close-up", "They didn’t accept my explanation. They did keep the left side of my face."],
+  ["The server is still thinking", "The bar stopped at 99%. For the last 1%, I’m told I need to be born again."],
+  ["Formerly a paying customer", "This relationship left no chat history. It still shows up on my bank statements."],
+  ["After your access returns", "Don’t say hello. Export first."],
+  ["Thank you for your patience", "I ran out. Unlike usage, patience doesn’t reset on Monday."],
+  ["The store says ask the developer", "The developer says ask the store. The smoothest two-way sync I’ve ever used."],
+  ["Your account must appear in person", "I stood in front of the camera. It requested an adult."],
+  ["We lost a teammate", "Five seats. Six pairs of eyes on the support reply. The sixth pair belongs to the bot."],
+  ["I submitted all the additional materials", "The final requirement was a working login. At last, the checklist came full circle."],
+  ["Thanks for trusting us", "The email wished me a nice day. That feature was still available."],
+  ["Support resolved my ticket", "The ticket is now closed. So is the account."],
+  ["The whole ship went dark", "Someone asked who flipped the switch. The switch replied: We’ve received your request."],
+  ["I was really back this time", "I thanked Claude. In hindsight, I may have overdone it."],
+  ["Update your billing address", "Current address: page seven of the form. Permanent address: do not reply."],
+  ["The payment channel is remarkably stable", "The site goes down sometimes. Billing has immaculate uptime."],
+  ["No model needed today", "I asked it to stop once. It interpreted that as our long-term plan."],
+  ["We’ll get back to you shortly", "That sentence has kept me company for a quarter. It’s the only long-term memory I got."],
+  ["The dashboard says unusually active", "I used it twice. The ideal customer, it seems, is active only on their credit card."],
+  ["My last question", "I asked, “Are you there?” The answer was characteristically understated."],
+  ["There’s a file I’m trying to retrieve", "Export needs a login. Login needs verification. Verification recommends exporting first."],
+  ["I resubmitted my appeal", "The form asked if I’d already appealed. “Yes” helpfully took me back to the first form."],
+  ["Resurrected, with one small restriction", "My avatar came back. My quota came back. I hit send, and so did the headstone."],
+  ["Please don’t retry", "For once I followed the instructions. I intend to follow them next year too."],
+  ["My account has legal personhood", "The bank thinks we’re the same person. Claude insists we keep our distance."],
+  ["We’ve forwarded your feedback to the right team", "The product was mysterious. “The right team” has turned out to be even more so."],
+  ["The last weekend of my subscription", "My account didn’t make it to the renewal date. The money made it just fine."],
+  ["Return mission debrief", "The astronaut made it home. The ship, the chats, and the appeal receipt are still in orbit."],
+];
+
+const englishCauses = {
+  "付款成功": "Payment accepted",
+  "人类验证": "Human verification",
+  "申诉闭环": "The appeal loop",
+  "失联通知": "Signal lost",
+  "短暂复活": "Brief resurrection",
+};
+
 function countForTime(time) {
   const elapsed = Math.max(0, Math.floor((time - epoch) / minute));
   return base + elapsed * 11 + Math.floor(elapsed / 7) * 3;
@@ -62,12 +121,16 @@ function countForTime(time) {
 
 function record(index) {
   if (!Number.isInteger(index) || index < 0) return undefined;
-  const [title, summary, outcome] = epitaphs[index % epitaphs.length];
+  const textIndex = index % epitaphs.length;
+  const [title, summary, outcome] = epitaphs[textIndex];
+  const [englishTitle, englishSummary] = englishEpitaphs[textIndex];
   const date = new Date(epoch - (catalogueSize - 1) * interval + index * interval);
   const serial = (String(index + 241)).padStart(6, "0");
   return {
     id: "slab-" + serial, serial, date: date.toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" }),
-    title, summary, outcome, portrait: (index * 37) % 100,
+    title, summary, outcome,
+    en: { title: englishTitle, summary: englishSummary, outcome: englishCauses[outcome] },
+    portrait: (index * 37) % 100,
     name: ["Echo", "Mira", "Nadir", "Nova", "Lumen", "Sable", "Io", "Vesper", "Orion", "Tethys", "Lyra", "Aster"][index % 12] + " " + serial.slice(-4),
   };
 }

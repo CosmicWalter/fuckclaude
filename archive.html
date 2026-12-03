@@ -12,20 +12,20 @@
 <body data-page="archive">
   <header class="site-header shell">
     <a class="brand" href="./"><img src="./mark.svg" width="29" height="29" alt="">FuckClaude<span>.</span></a>
-    <nav aria-label="导航"><a href="./">哀悼墙</a><a href="./archive.html" aria-current="page">墓志铭</a><a href="./about.html">关于</a></nav>
+    <nav aria-label="导航" data-label="navigation"><a href="./" data-copy="wall">哀悼墙</a><a href="./archive.html" aria-current="page" data-copy="epitaphs">墓志铭</a><a href="./about.html" data-copy="about">关于</a><a id="locale-toggle" class="locale-toggle" href="?lang=en" lang="en" hreflang="en">EN</a></nav>
   </header>
   <main class="shell archive-page">
-    <div class="page-heading"><div><p class="edition"><i></i> <span id="edition-label">FINAL WORDS</span></p><h1 id="archive-title">墓志铭</h1></div>
-      <div id="views" class="segmented" role="group" aria-label="排列方式"><button type="button" data-view="timeline" aria-pressed="true">最近退场</button><button type="button" data-view="causes" aria-pressed="false">按死因</button></div>
+    <div class="page-heading"><div><p class="edition"><i></i> <span id="edition-label">FINAL WORDS</span></p><h1 id="archive-title" data-copy="epitaphs">墓志铭</h1></div>
+      <div id="views" class="segmented" role="group" aria-label="排列方式" data-label="archiveView"><button type="button" data-view="timeline" aria-pressed="true" data-copy="recent">最近退场</button><button type="button" data-view="causes" aria-pressed="false" data-copy="causes">按死因</button></div>
     </div>
     <form id="filters" class="filters" role="search">
-      <label class="search"><span aria-hidden="true">⌕</span><input name="q" type="search" placeholder="搜名字或遗言" aria-label="搜索墓志铭"></label>
-      <label class="select"><span class="sr-only">死因</span><select name="type"><option value="">全部死因</option></select></label>
+      <label class="search"><span aria-hidden="true">⌕</span><input name="q" type="search" placeholder="搜名字或遗言" aria-label="搜索墓志铭" data-label="searchLabel" data-placeholder="search"></label>
+      <label class="select"><span class="sr-only" data-copy="cause">死因</span><select name="type"><option value="" data-copy="allCauses">全部死因</option></select></label>
     </form>
     <p id="result-count" class="result-count" role="status"></p>
     <div id="results"></div>
-    <button id="archive-more" class="button secondary archive-more" type="button" hidden>往下挖 <span aria-hidden="true">↓</span></button>
+    <button id="archive-more" class="button secondary archive-more" type="button" hidden><span data-copy="dig">往下挖</span><span aria-hidden="true">↓</span></button>
   </main>
-  <footer class="site-footer shell"><span>FuckClaude.</span><a href="./about.html">关于这场法事</a></footer>
+  <footer class="site-footer shell"><span>FuckClaude.</span><a href="./about.html" data-copy="service">关于这场法事</a></footer>
 </body>
 </html>
