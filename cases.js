@@ -1,0 +1,81 @@
+export const cases = [
+  {
+    id: "v2ex-1260687", date: "2026-11-29", platform: "V2EX", type: "身份验证",
+    product: "Claude 订阅", region: "", title: "App Store 扣款后立即弹出验证",
+    summary: "发帖人称免费账号已使用数月，通过 App Store 订阅后立即收到身份验证要求。",
+    outcome: "未见后续", url: "https://www.v2ex.com/t/1260687",
+  },
+  {
+    id: "v2ex-1260308", date: "2026-11-27", platform: "V2EX", type: "申诉进展",
+    product: "Claude 账号", region: "", title: "上午申诉，中午恢复，晚上再停用",
+    summary: "发帖人公开了恢复访问的支持回复，并称当晚再次失去访问权限。",
+    outcome: "恢复后再次受限", url: "https://www.v2ex.com/t/1260308",
+  },
+  {
+    id: "reddit-1y6yf7v", date: "2026-11-27", platform: "Reddit", type: "账号暂停",
+    product: "Claude 账号", region: "", title: "收到账号暂停通知，发帖时仍未恢复",
+    summary: "发帖人称暂停通知未说明具体触发原因，联系支持后仍未恢复账号。",
+    outcome: "发帖时未恢复", url: "https://www.reddit.com/r/ClaudeCode/comments/1y6yf7v/",
+  },
+  {
+    id: "v2ex-1259661", date: "2026-11-25", platform: "V2EX", type: "退款争议",
+    product: "Claude 订阅", region: "", title: "两次账号受限，第二笔订阅退款被拒",
+    summary: "发帖人称第一笔 App Store 订阅在账号受限后获退，第二笔收到不符合退款条件的终审结果。",
+    outcome: "退款被拒", url: "https://www.v2ex.com/t/1259661",
+  },
+  {
+    id: "github-111485", date: "2026-11-21", platform: "GitHub", type: "账号暂停",
+    product: "Claude 账号", region: "哈萨克斯坦", title: "在哈萨克斯坦完成验证后账号暂停",
+    summary: "发帖人自述当时实际位于并居住在哈萨克斯坦，完成身份验证后收到暂停通知。",
+    outcome: "申诉被拒", url: "https://github.com/anthropics/claude-code/issues/111485",
+  },
+  {
+    id: "v2ex-1258705", date: "2026-11-21", platform: "V2EX", type: "申诉进展",
+    product: "Claude 账号", region: "", title: "暂停后完成补充身份核验，访问恢复",
+    summary: "发帖人称 11 月中旬失去访问权限，之后完成补充核验并获得恢复。首次发帖时只观察了约半小时。",
+    outcome: "发帖时已恢复", url: "https://www.v2ex.com/t/1258705",
+  },
+  {
+    id: "v2ex-1258254", date: "2026-11-19", platform: "V2EX", type: "退款争议",
+    product: "Claude 订阅", region: "", title: "Google Play 通知将取消订阅，款项不退",
+    summary: "发帖人称订阅后很快失去访问权限，公开的商店通知显示订阅将取消且款项不会退还。",
+    outcome: "商店通知不退款", url: "https://www.v2ex.com/t/1258254",
+  },
+  {
+    id: "v2ex-1257601", date: "2026-11-17", platform: "V2EX", type: "账号暂停",
+    product: "Claude Pro", region: "", title: "Pro 升级后触发验证，核验后马上暂停",
+    summary: "发帖人从免费版升级 Pro，几天后被要求核验。其自述提交材料后账号立即显示暂停，并申请商店退款。",
+    outcome: "已申请退款", url: "https://www.v2ex.com/t/1257601",
+  },
+  {
+    id: "github-110341", date: "2026-11-16", platform: "GitHub", type: "申诉进展",
+    product: "Claude Pro", region: "", title: "验证曾恢复访问，随后停用并两次申诉失败",
+    summary: "发帖人称核验后曾恢复正常，随后个人账号和关联 API 组织均受限，两次申诉都收到最终拒绝。",
+    outcome: "申诉被拒", url: "https://github.com/anthropics/claude-code/issues/110341",
+  },
+  {
+    id: "v2ex-1256409", date: "2026-11-12", platform: "V2EX", type: "身份验证",
+    product: "Claude Pro", region: "", title: "用了约一年的 Pro 账号收到验证要求",
+    summary: "发帖人称使用约一年后突然收到验证提示。帖子记录了验证要求，暂无该账号停用或恢复的结果。",
+    outcome: "未见后续", url: "https://www.v2ex.com/t/1256409",
+  },
+  {
+    id: "github-107563", date: "2026-11-05", platform: "GitHub", type: "账号暂停",
+    product: "Claude Console", region: "", title: "Console 组织暂停，发帖人称找不到复核入口",
+    summary: "发帖人称 11 月 5 日收到 Console 组织暂停通知，理由涉及地区政策，并记录了其尝试申诉的过程。",
+    outcome: "发帖时未恢复", url: "https://github.com/anthropics/claude-code/issues/107563",
+  },
+  {
+    id: "reddit-1xnp7n0", date: "2026-11-04", platform: "Reddit", type: "退款争议",
+    product: "Claude 订阅", region: "", title: "使用约九个月后账号暂停，退款被拒",
+    summary: "发帖人称收到与异常活动有关的暂停通知，随后请求退款遭拒，发帖时仍在等待申诉。",
+    outcome: "退款被拒", url: "https://www.reddit.com/r/claude/comments/1xnp7n0/",
+  },
+  {
+    id: "x-2045254152377323970", date: "2026-04-17", platform: "X", type: "申诉进展",
+    product: "Claude 企业账号", region: "", title: "同一组织逾 60 个账号暂停，次日恢复",
+    summary: "企业负责人在 X 发帖称组织内逾 60 个账号同时失去访问权限，次日更新称访问已经恢复。本站按一件组织事件记录。",
+    outcome: "发帖时已恢复", url: "https://x.com/i/web/status/2045254152377323970",
+    followUp: "https://x.com/i/web/status/2045319260713390191",
+  },
+];
