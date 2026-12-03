@@ -91,7 +91,7 @@ export function localizePage() {
   });
 
   const pageTitle = { wall: "homeTitle", archive: "epitaphs", case: "epitaphs", about: "about" }[document.body.dataset.page];
-  document.title = "FuckClaude · " + t(pageTitle);
+  document.title = t(pageTitle);
 }
 
 export function keepLanguage(path) {

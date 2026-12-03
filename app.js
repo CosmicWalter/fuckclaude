@@ -253,7 +253,7 @@ function mountCase() {
     container.append(element("h1", "", t("missing")));
     return;
   }
-  document.title = item.title + " · FuckClaude";
+  document.title = item.title;
   const arrived = flowerArrival(item.id);
   if (arrived) container.classList.add("arriving");
   container.append(recordBody(item, arrived));
