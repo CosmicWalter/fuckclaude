@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" role="img" aria-label="FuckClaude">
+  <rect width="36" height="36" rx="9" fill="#d66b51"/>
+  <path d="M18 7.5v21M7.5 18h21M10.6 10.6l14.8 14.8m0-14.8L10.6 25.4" stroke="#161213" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="18" cy="18" r="2.75" fill="#161213"/>
+</svg>

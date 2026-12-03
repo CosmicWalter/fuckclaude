@@ -1,198 +1,251 @@
-import { cases } from "./cases.js";
+import { cases as reports } from "./cases.js";
+import { allRecords, currentCount, formatCount, recordById } from "./memorial.js";
+import { mountTerrain } from "./terrain.js";
 
 const $ = (selector) => document.querySelector(selector);
-const archive = [...cases].sort((a, b) => b.date.localeCompare(a.date));
-const filters = $("#filters");
-const results = $("#results");
-const dialog = $("#case-dialog");
-const unknownRegion = "所在地未知";
-let view = "timeline";
-let selectedRegion = "";
+const params = new URLSearchParams(location.search);
+const historic = params.get("view") === "reports";
+const archiveURL = "./archive.html" + (historic ? "?view=reports" : "");
+const page = document.body.dataset.page;
 
-function node(tag, className, text) {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text !== undefined) element.textContent = text;
-  return element;
+function element(tag, className, text) {
+  const result = document.createElement(tag);
+  if (className) result.className = className;
+  if (text !== undefined) result.textContent = text;
+  return result;
 }
 
-function sourceLink(item, followUp = false) {
-  const label = followUp ? "阅读后续" : "阅读原帖";
-  const link = node("a", "source", label + " ↗");
-  link.href = followUp ? item.followUp : item.url;
-  link.target = "_blank";
-  link.rel = "noreferrer";
-  link.setAttribute("aria-label", label + "（" + item.platform + "，新窗口）");
-  return link;
+function link(text, href, className = "") {
+  const anchor = element("a", className, text);
+  anchor.href = href;
+  return anchor;
 }
 
-function metadata(item, includeDate = false) {
-  const container = node("div", "meta");
-  const tone = item.type === "账号暂停" ? " alert" : item.type === "申诉进展" ? " progress" : "";
-  container.append(
-    node("span", "pill" + tone, item.type),
-    node("span", "", item.platform),
-    node("span", "", item.product),
-  );
-  if (includeDate) container.append(node("span", "", item.date));
-  return container;
+function recordURL(item) {
+  return "./case.html?id=" + encodeURIComponent(item.id);
 }
 
-function caseRow(item) {
-  const row = node("article", "case-row");
-  const date = node("time");
-  date.append(node("span", "date-year", item.date.slice(0, 5)), item.date.slice(5));
-  date.dateTime = item.date;
-  date.setAttribute("aria-label", item.date);
-  const content = node("div", "case-content");
-  const actions = node("div", "case-actions");
-  const details = node("button", "detail-link", item.outcome);
-  details.type = "button";
-  details.addEventListener("click", () => showCase(item));
-  actions.append(sourceLink(item), details);
-  if (item.followUp) actions.append(sourceLink(item, true));
-  content.append(metadata(item), node("h3", "", item.title), node("p", "", item.summary), actions);
-  row.append(date, content);
-  return row;
+function findRecord(id) {
+  return recordById(id) || reports.find((item) => item.id === id);
 }
 
-function showCase(item) {
-  const title = node("h2", "", item.title);
-  title.id = "case-title";
-  const links = node("div", "case-actions");
-  links.append(sourceLink(item));
-  if (item.followUp) links.append(sourceLink(item, true));
-  const permalink = node("a", "detail-link", "案例直达链接");
-  permalink.href = "?case=" + encodeURIComponent(item.id);
-  links.append(permalink);
-  $("#case-detail").replaceChildren(
-    title, metadata(item, true), node("p", "", item.summary),
-    node("p", "", "公开后续 · " + item.outcome),
-    node("p", "", "当事人所在地 · " + (item.region || "未知")),
-    links,
-  );
-  dialog.showModal();
-}
-
-function regionPanel(items) {
-  const totalByRegion = new Map();
-  for (const item of items) {
-    const label = item.region || unknownRegion;
-    totalByRegion.set(label, (totalByRegion.get(label) || 0) + 1);
-  }
-  const rows = [...totalByRegion].sort(([a], [b]) => Number(a === unknownRegion) - Number(b === unknownRegion) || a.localeCompare(b, "zh-CN"));
-  const panel = node("section", "region-panel");
-  panel.append(node("p", "", "按当事人公开自述的实际所在地统计。点选地区可展开对应案例。"));
-  for (const [label, count] of rows) {
-    const row = node("div", "region-row");
-    const toggle = node("button", "region-link", label);
-    toggle.type = "button";
-    toggle.setAttribute("aria-expanded", String(selectedRegion === label));
-    toggle.addEventListener("click", () => {
-      selectedRegion = selectedRegion === label ? "" : label;
-      render();
-      [...results.querySelectorAll(".region-link")].find((button) => button.textContent === label)?.focus();
-    });
-    const bar = node("div", "region-bar");
-    bar.setAttribute("aria-hidden", "true");
-    const fill = node("span");
-    fill.style.width = (100 * count / items.length) + "%";
-    bar.append(fill);
-    row.append(toggle, bar, node("strong", "", count));
-    panel.append(row);
-  }
-  if (selectedRegion && totalByRegion.has(selectedRegion)) {
-    const list = node("div", "region-cases");
-    list.append(...items.filter((item) => (item.region || unknownRegion) === selectedRegion).map(caseRow));
-    panel.append(list);
-  }
-  return panel;
-}
-
-function render() {
-  const form = new FormData(filters);
-  const terms = form.get("q").trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const items = archive.filter((item) =>
-    (!form.get("platform") || item.platform === form.get("platform")) &&
-    (!form.get("type") || item.type === form.get("type")) &&
-    terms.every((term) => [item.title, item.summary, item.product, item.outcome, item.region]
-      .join(" ").toLowerCase().includes(term)),
-  );
-  $("#result-count").textContent = items.length + " 条案例 / 共 " + archive.length + " 条收录";
-  if (!items.length) {
-    results.replaceChildren(node("div", "empty", "没有符合条件的案例。可以清除筛选或换一个关键词。"));
-    return;
-  }
-  results.replaceChildren(...(view === "regions" ? [regionPanel(items)] : items.map(caseRow)));
-}
-
-function memorialTile(item, ordinal) {
-  const tile = node("button", "token");
-  tile.type = "button";
-  tile.setAttribute("aria-label", item.title);
-  const glyph = node("span", "glyph");
+function mark(item) {
+  const glyph = element("span", "glyph");
   glyph.setAttribute("aria-hidden", "true");
-  const hash = [...item.id].reduce((value, character) => Math.imul(value, 31) + character.charCodeAt(0), 7);
+  const code = item.code ?? 2415;
   for (let row = 0; row < 5; row += 1) {
     for (let col = 0; col < 5; col += 1) {
       const bit = row * 3 + Math.min(col, 4 - col);
-      glyph.append(node("i", (hash >>> bit) & 1 ? "active" : ""));
+      glyph.append(element("i", (code >>> bit) & 1 ? "lit" : ""));
     }
   }
-  tile.append(glyph, node("span", "", String(ordinal + 1).padStart(2, "0")));
-  tile.addEventListener("click", () => showCase(item));
-  return tile;
+  return glyph;
 }
 
-const platforms = [...new Set(archive.map((item) => item.platform))].sort();
-const types = [...new Set(archive.map((item) => item.type))];
-for (const [name, values] of [["platform", platforms], ["type", types]]) {
-  filters.elements.namedItem(name).append(...values.map((label) => new Option(label, label)));
+function field(label, value) {
+  const field = element("div");
+  field.append(element("dt", "", label), element("dd", "", value || "—"));
+  return field;
 }
-for (const [value, label] of [
-  [archive.length, "公开案例"], [platforms.length, "来源平台"],
-  [archive.filter((item) => item.outcome === "发帖时已恢复").length, "报告已恢复"],
-]) {
-  const stat = node("div", "stat");
-  stat.append(node("strong", "", value), node("span", "", label));
-  $("#stats").append(stat);
-}
-$("#wall-cases").append(...archive.filter((item) => item.type !== "身份验证" && item.outcome !== "发帖时已恢复").map(memorialTile));
 
-filters.addEventListener("submit", (event) => event.preventDefault());
-filters.addEventListener("input", () => {
-  selectedRegion = "";
-  render();
-});
-filters.addEventListener("reset", () => {
-  selectedRegion = "";
-  queueMicrotask(render);
-});
-for (const toggle of document.querySelectorAll("[data-view]")) {
-  toggle.addEventListener("click", () => {
-    view = toggle.dataset.view;
-    document.querySelectorAll("[data-view]").forEach((button) => {
-      button.setAttribute("aria-pressed", String(button === toggle));
-    });
+function recordBody(item, compact) {
+  const result = document.createDocumentFragment();
+  const isReport = Boolean(item.url);
+  result.append(element("p", "edition", isReport ? "公开自述 / " + item.platform : "平行世界 / " + item.name));
+  const title = element(compact ? "h2" : "h1", "", item.title);
+  if (compact) title.id = "peek-title";
+  const facts = element("dl", "record-facts");
+  facts.append(field("日期", item.date), field("状态", item.outcome), field("地区", item.city || item.region));
+  if (!compact) facts.append(field("产品", item.product));
+  result.append(title, element("p", "record-summary", item.summary), facts);
+  const links = element("div", "record-links");
+  if (compact) {
+    links.append(link("查看完整档案 ↗", recordURL(item), "button"));
+  } else if (isReport) {
+    links.append(link("阅读原帖 ↗", item.url, "button"));
+    if (item.followUp) links.append(link("查看后续 ↗", item.followUp, "button secondary"));
+  }
+  result.append(links);
+  return result;
+}
+
+function mountWall() {
+  const wall = $("#wall");
+  const dialog = $("#peek");
+  const more = $("#more");
+  let records = allRecords();
+  let displayed = 0;
+
+  function peek(item) {
+    $("#peek-content").replaceChildren(recordBody(item, true));
+    dialog.showModal();
+  }
+
+  function addRecords(limit) {
+    const batch = records.slice(displayed, limit);
+    for (const [index, item] of batch.entries()) {
+      const tile = element("button", "plate");
+      tile.type = "button";
+      tile.style.setProperty("--delay", Math.min(index, 32) * 13 + "ms");
+      tile.style.setProperty("--shade", (item.code % 8) * 3 + 12 + "%");
+      tile.setAttribute("aria-label", item.name + "，" + item.outcome);
+      tile.append(mark(item), element("span", "serial", item.serial));
+      tile.addEventListener("click", () => peek(item));
+      wall.append(tile);
+    }
+    displayed = Math.min(limit, records.length);
+    more.hidden = displayed >= records.length;
+  }
+
+  function tick() {
+    const counter = $("#counter");
+    const value = formatCount.format(currentCount());
+    if (counter.textContent !== value) {
+      counter.textContent = value;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        counter.animate([{ opacity: .45 }, { opacity: 1 }], { duration: 680, easing: "ease-out" });
+      }
+    }
+    const updated = allRecords();
+    if (updated[0].id !== records[0].id) {
+      records = updated;
+      const count = displayed;
+      displayed = 0;
+      wall.replaceChildren();
+      addRecords(count);
+    }
+  }
+
+  const compact = matchMedia("(max-width: 620px)").matches;
+  addRecords(compact ? 70 : 108);
+  more.addEventListener("click", () => {
+    const firstNew = displayed;
+    addRecords(displayed + 48);
+    wall.children[firstNew]?.focus();
+  });
+  mountTerrain($("#terrain"));
+  tick();
+  setInterval(tick, 15_000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) tick();
+  });
+  const oldLink = findRecord(params.get("case"));
+  if (oldLink) peek(oldLink);
+}
+
+function row(item) {
+  const date = element("time", "", item.date);
+  date.dateTime = item.date;
+  const title = element("div", "row-title");
+  title.append(element("strong", "", item.title), element("small", "", [item.name || item.platform, item.product, item.city].filter(Boolean).join(" · ")));
+  const itemLink = link("", recordURL(item), "archive-row");
+  itemLink.append(date, title, element("span", "status", item.outcome), element("span", "arrow", "↗"));
+  return itemLink;
+}
+
+function mountArchive() {
+  const results = $("#results");
+  const filters = $("#filters");
+  const more = $("#archive-more");
+  let records = historic ? [...reports].sort((a, b) => b.date.localeCompare(a.date)) : allRecords();
+  let view = "timeline";
+  let limit = 24;
+  let region = "";
+
+  if (historic) {
+    $("#edition-label").textContent = "公开自述 / REPORTS";
+    $("#archive-title").textContent = "早期公开记录";
+  }
+  filters.elements.type.append(...[...new Set(records.map((item) => item.outcome))].sort().map((value) => new Option(value, value)));
+
+  function render() {
+    const terms = filters.elements.q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const status = filters.elements.type.value;
+    const matching = records.filter((item) => (!status || item.outcome === status) &&
+      terms.every((term) => [item.title, item.summary, item.product, item.city, item.region, item.name]
+        .join(" ").toLowerCase().includes(term)));
+    $("#result-count").textContent = matching.length + " 条记录";
+    const content = document.createDocumentFragment();
+    more.hidden = true;
+    if (matching.length && view === "regions") {
+      const groups = new Map();
+      for (const item of matching) {
+        const label = item.region || "地区未知";
+        if (!groups.has(label)) groups.set(label, []);
+        groups.get(label).push(item);
+      }
+      const panel = element("section", "region-list");
+      for (const [label, items] of [...groups].sort((a, b) => b[1].length - a[1].length)) {
+        const toggle = element("button", "region-row");
+        toggle.type = "button";
+        toggle.setAttribute("aria-expanded", String(region === label));
+        const bar = element("span", "bar");
+        const fill = element("i");
+        fill.style.width = 100 * items.length / matching.length + "%";
+        bar.append(fill);
+        toggle.append(element("span", "", label), bar, element("strong", "", items.length));
+        toggle.addEventListener("click", () => {
+          region = region === label ? "" : label;
+          render();
+          [...results.querySelectorAll(".region-row")].find((button) => button.firstChild.textContent === label)?.focus();
+        });
+        panel.append(toggle);
+        if (region === label) panel.append(...items.map(row));
+      }
+      content.append(panel);
+    } else if (matching.length) {
+      content.append(...matching.slice(0, limit).map(row));
+      more.hidden = matching.length <= limit;
+    } else {
+      content.append(element("p", "empty", "没有符合条件的记录。"));
+    }
+    results.replaceChildren(content);
+  }
+
+  filters.addEventListener("submit", (event) => event.preventDefault());
+  filters.addEventListener("input", () => {
+    limit = 24;
+    region = "";
     render();
   });
+  for (const toggle of document.querySelectorAll("[data-view]")) {
+    toggle.addEventListener("click", () => {
+      view = toggle.dataset.view;
+      limit = 24;
+      document.querySelectorAll("[data-view]").forEach((button) => button.setAttribute("aria-pressed", String(button === toggle)));
+      render();
+    });
+  }
+  more.addEventListener("click", () => {
+    const next = limit;
+    limit += 24;
+    render();
+    results.children[next]?.focus();
+  });
+  render();
+  if (!historic) setInterval(() => {
+    const updated = allRecords();
+    if (updated[0].id === records[0].id) return;
+    records = updated;
+    render();
+  }, 15_000);
 }
 
-$("#open-submission").addEventListener("click", () => $("#submission").showModal());
-$("#draft-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const form = new FormData(event.currentTarget);
-  $("#draft-text").value = [
-    "FuckClaude · 线索 / 更正",
-    "原帖：" + form.get("source").trim(),
-    "事件日期：" + (form.get("date") || "未知"),
-    "经过与最新状态：" + form.get("summary").trim(),
-  ].join("\n");
-  $("#draft-output").hidden = false;
-  $("#draft-text").focus();
-  $("#draft-text").select();
-});
+function mountCase() {
+  const item = findRecord(params.get("id"));
+  const container = $("#case");
+  const back = link("← 返回档案", item?.url ? "./archive.html?view=reports" : archiveURL, "back");
+  container.append(back);
+  if (!item) {
+    container.append(element("h1", "", "找不到这条记录"));
+    return;
+  }
+  document.title = item.title + " · FuckClaude";
+  const portrait = element("div", "record-glyph");
+  portrait.append(mark(item));
+  container.append(portrait, recordBody(item, false));
+}
 
-render();
-const linkedCase = archive.find((item) => item.id === new URLSearchParams(location.search).get("case"));
-if (linkedCase) showCase(linkedCase);
+if (page === "wall") mountWall();
+if (page === "archive") mountArchive();
+if (page === "case") mountCase();

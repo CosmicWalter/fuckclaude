@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101011">
+  <title>档案 · FuckClaude</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body data-page="archive">
+  <header class="site-header shell">
+    <a class="brand" href="./"><img src="./mark.svg" width="29" height="29" alt="">FuckClaude<span>.</span></a>
+    <nav aria-label="导航"><a href="./">哀悼墙</a><a href="./archive.html" aria-current="page">档案</a><a href="./about.html">关于</a></nav>
+  </header>
+  <main class="shell archive-page">
+    <div class="page-heading"><div><p class="edition"><i></i> <span id="edition-label">平行世界 / ARCHIVE</span></p><h1 id="archive-title">停用记录</h1></div>
+      <div id="views" class="segmented" role="group" aria-label="档案视图"><button type="button" data-view="timeline" aria-pressed="true">时间线</button><button type="button" data-view="regions" aria-pressed="false">地区</button></div>
+    </div>
+    <form id="filters" class="filters" role="search">
+      <label class="search"><span aria-hidden="true">⌕</span><input name="q" type="search" placeholder="搜索账号、城市或经过" aria-label="搜索档案"></label>
+      <label class="select"><span class="sr-only">状态</span><select name="type"><option value="">所有状态</option></select></label>
+    </form>
+    <p id="result-count" class="result-count" role="status"></p>
+    <div id="results"></div>
+    <button id="archive-more" class="button secondary archive-more" type="button" hidden>显示更多 <span aria-hidden="true">↓</span></button>
+  </main>
+  <footer class="site-footer shell"><span>FuckClaude.</span><a href="./about.html">独立纪念项目</a></footer>
+</body>
+</html>

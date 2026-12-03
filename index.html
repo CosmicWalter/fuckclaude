@@ -3,76 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Claude 账号受限案例的公开档案。记录验证、停用、申诉和退款的后续。">
-  <meta name="theme-color" content="#f7f3e9">
-  <title>FuckClaude · Claude 账号限制档案</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23ac3322'/%3E%3Cpath d='M9 9l14 14M23 9L9 23' stroke='%23fff1db' stroke-width='3'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#101011">
+  <meta name="description" content="FuckClaude，Claude 账号的平行世界纪念馆。">
+  <title>FuckClaude · 账号纪念馆</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
-<body>
-  <header class="masthead wrap">
-    <a class="brand" href="./"><span aria-hidden="true">×</span> FuckClaude</a>
-    <nav aria-label="页面导航">
-      <a href="#archive">案例档案</a><a href="#wall">哀悼墙</a><a href="#method">收录方法</a>
-    </nav>
-    <a class="header-action" href="#submit">提交线索 <span aria-hidden="true">↗</span></a>
+<body data-page="wall">
+  <header class="site-header shell">
+    <a class="brand" href="./"><img src="./mark.svg" width="29" height="29" alt="">FuckClaude<span>.</span></a>
+    <nav aria-label="导航"><a href="./" aria-current="page">哀悼墙</a><a href="./archive.html">档案</a><a href="./about.html">关于</a></nav>
   </header>
-  <main class="wrap">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="live-dot"></span> CLAUDE ACCOUNT ARCHIVE</div>
-        <h1 id="hero-title">访问已暂停<span>。</span></h1>
-        <p>有人付完款就被要求验证，有人申诉成功后再次被封。这里记录 Claude 账号受限之后发生了什么。</p>
-        <a class="hero-link" href="#archive">查看案例 <span aria-hidden="true">↓</span></a>
+  <main class="shell">
+    <section class="wall-section" aria-labelledby="wall-title">
+      <div class="wall-header">
+        <div><p class="edition"><i></i> 平行世界 / CLAUDE ACCOUNT MEMORIAL</p><h1 id="wall-title">账号纪念馆</h1></div>
+        <div class="counter"><span id="counter" aria-live="off">314,159,265</span><span>模拟封号计数 <i></i></span></div>
       </div>
-      <div class="stamp" aria-hidden="true"><div class="stamp-inner"><span>CLAUDE ACCESS</span><strong>ON<br>HOLD</strong><span>ACCOUNT STATUS</span></div></div>
-      <div class="hero-stats" id="stats" aria-label="档案概况"></div>
-    </section>
-
-    <section id="archive" class="archive section" aria-labelledby="archive-title">
-      <div class="section-heading">
-        <div><h2 id="archive-title">案例档案</h2><p>按首次公开记录日期排序。每条案例可回到原帖。</p></div>
-        <div class="switcher" role="group" aria-label="展示方式">
-          <button type="button" data-view="timeline" aria-pressed="true">时间线</button>
-          <button type="button" data-view="regions" aria-pressed="false">地区分布</button>
+      <div class="monolith-scene">
+        <canvas id="terrain" aria-hidden="true"></canvas>
+        <div class="monolith">
+          <div class="stone-face">
+            <div id="wall" class="wall" aria-label="账号哀悼墙"></div>
+          </div>
         </div>
       </div>
-      <form id="filters" class="filters" role="search">
-        <label class="search"><span aria-hidden="true">⌕</span><input name="q" type="search" placeholder="搜索案例、产品或结果" aria-label="搜索案例"></label>
-        <label class="select"><span class="sr-only">来源平台</span><select name="platform"><option value="">全部平台</option></select></label>
-        <label class="select"><span class="sr-only">事件类型</span><select name="type"><option value="">全部事件</option></select></label>
-        <button class="reset" type="reset">清除筛选</button>
-      </form>
-      <p id="result-count" class="result-count" role="status"></p>
-      <div id="results"></div>
-      <noscript><p>请启用 JavaScript 浏览档案。你也可以打开 <a href="./cases.js">案例数据</a>。</p></noscript>
-    </section>
-
-    <section id="wall" class="section wall" aria-labelledby="wall-title">
-      <div class="section-heading"><div><h2 id="wall-title">哀悼墙</h2><p>每枚图标对应一条受限记录。点开可看当事人公开描述的经过。</p></div></div>
-      <div id="wall-cases" class="wall-cases"></div>
-      <p class="note">匿名图标由案例编号生成。真人头像由当事人自行授权公开。</p>
-    </section>
-
-    <section class="section info-grid">
-      <div id="method"><h2>收录方法</h2><p>收录可回溯的第一手公开自述。日期用首次发帖日，进展用原帖里的最新公开反馈。地区只采用当事人明确公开的所在地，样本数量仅代表本站收录量。</p><p>身份验证、账号暂停、申诉和退款分别记录。当事人描述与平台给出的解释会注明来源。</p><p><a class="source" href="https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals">Claude 官方申诉与数据导出说明 ↗</a></p></div>
-      <div id="submit"><h2>提交线索或更正</h2><p>发帖链接、事件日期、通知类型，以及目前处于什么状态。请先遮住邮箱、证件、订单号等个人信息。</p><button id="open-submission" class="hero-link" type="button">生成投稿草稿 <span aria-hidden="true">↗</span></button><p class="note">草稿在本地生成。可以复制保存，等待公开投稿入口上线。</p></div>
+      <noscript><p>启用 JavaScript 后可浏览哀悼墙。</p></noscript>
+      <div class="wall-controls"><button type="button" id="more" class="button secondary">继续往下看 <span aria-hidden="true">↓</span></button><a class="button" href="./archive.html">打开档案 <span aria-hidden="true">↗</span></a></div>
     </section>
   </main>
-
-  <footer class="wrap footer"><span>FuckClaude</span><span>独立档案 · 与 Anthropic 无隶属关系</span></footer>
-  <dialog id="case-dialog" aria-labelledby="case-title"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><div id="case-detail"></div></dialog>
-  <dialog id="submission" aria-labelledby="submit-title">
-    <form method="dialog"><button class="close" aria-label="关闭">×</button></form>
-    <h2 id="submit-title">投稿草稿</h2>
-    <form id="draft-form" class="draft-form">
-      <label>公开原帖链接<input name="source" type="url" placeholder="https://…" required></label>
-      <label>事件日期 <span>选填</span><input name="date" type="date"></label>
-      <label>经过与最新状态<textarea name="summary" rows="4" required></textarea></label>
-      <button class="hero-link" type="submit">生成可复制文本</button>
-    </form>
-    <label id="draft-output" hidden>复制以下文本<textarea id="draft-text" rows="6" readonly></textarea></label>
-  </dialog>
+  <footer class="site-footer shell"><span>FuckClaude.</span><a href="./about.html">独立纪念项目</a></footer>
+  <dialog id="peek" aria-labelledby="peek-title"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><div id="peek-content"></div></dialog>
 </body>
 </html>
